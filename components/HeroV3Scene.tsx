@@ -50,11 +50,11 @@ interface Shot { p: number; yaw: number; pitch: number; size: number; fh: number
 const DESKTOP_SHOTS: Shot[] = [
   { p: 0.0, yaw: 38, pitch: 9, size: 0.4, fh: 0, fov: 30, sx: 0.36, sy: -0.08, ay: 0.55, az: 0 },
   { p: 0.28, yaw: 33, pitch: 8, size: 0.44, fh: 0, fov: 30, sx: 0.36, sy: -0.08, ay: 0.55, az: 0 },
-  { p: 0.4, yaw: 90, pitch: 9, size: 0.44, fh: 0, fov: 30, sx: 0.46, sy: -0.12, ay: 0.8, az: 0.1 },
-  { p: 0.6, yaw: 84, pitch: 11, size: 0.44, fh: 0, fov: 30, sx: 0.46, sy: -0.12, ay: 0.8, az: 0.1 },
-  { p: 0.68, yaw: 120, pitch: 30, size: 0.38, fh: 0, fov: 32, sx: 0.4, sy: -0.12, ay: 0.5, az: 0.6 },
-  { p: 0.76, yaw: 150, pitch: 52, size: 0.26, fh: 1, fov: 34, sx: 0.36, sy: -0.1, ay: 0.3, az: 1.2 },
-  { p: 1.0, yaw: 178, pitch: 76, size: 0.28, fh: 1, fov: 34, sx: 0.36, sy: -0.1, ay: 0, az: 1.8 },
+  { p: 0.4, yaw: 90, pitch: 9, size: 0.44, fh: 0, fov: 30, sx: 0.46, sy: -0.4, ay: 0.8, az: 0.1 },
+  { p: 0.6, yaw: 84, pitch: 11, size: 0.44, fh: 0, fov: 30, sx: 0.46, sy: -0.4, ay: 0.8, az: 0.1 },
+  { p: 0.68, yaw: 120, pitch: 30, size: 0.38, fh: 0, fov: 32, sx: 0.4, sy: -0.3, ay: 0.5, az: 0.6 },
+  { p: 0.76, yaw: 165, pitch: 52, size: 0.26, fh: 1, fov: 34, sx: 0.36, sy: -0.1, ay: 0.3, az: 1.2 },
+  { p: 1.0, yaw: 212, pitch: 76, size: 0.28, fh: 1, fov: 34, sx: 0.36, sy: -0.1, ay: 0, az: 1.8 },
 ];
 
 // Mobile: no side-on tracking shot. Front 3/4, then higher 3/4, then top-down.
@@ -100,7 +100,7 @@ const CARD_TYPES: CardSpec[] = [
   { icon: 'pod', title: 'POD · JOB-48213', time: '14:32', l1: 'Ridgeway Foods, Avonmouth', l2: 'Signed copy not received', problem: 'MISSING POD' },
   { icon: 'invoice', title: 'Invoice INV-20917', time: 'Due 12 Oct', l1: 'Kestrel Building Supplies', l2: '£1,284.60 · 3 drops', problem: 'OVERDUE' },
   { icon: 'portal', title: 'Customer portal', time: '6h ago', l1: 'Northgate Retail bookings', l2: '3 new loads waiting', problem: 'NOT CHECKED' },
-  { icon: 'sheet', title: 'Rates sheet · row 214', time: 'v7', l1: 'JOB-48197 · Pennine Drinks', l2: '£486.00 vs £512.00 quoted', problem: 'MISMATCH' },
+  { icon: 'sheet', title: 'Rates · row 214', time: 'v7', l1: 'JOB-48197 · Pennine Drinks', l2: '£486.00 vs £512.00 quoted', problem: 'MISMATCH' },
 ];
 const TEX_W = 640;
 const TEX_H = 400;
@@ -188,23 +188,20 @@ function drawCard(spec: CardSpec, done: boolean, maxAniso: number): THREE.Canvas
   ctx.textBaseline = 'alphabetic';
   ctx.textAlign = 'left';
   ctx.fillStyle = '#1F2937';
-  ctx.font = '800 40px "Nunito Sans", sans-serif';
-  ctx.fillText(spec.title, x + 116, y + 76, w - 250);
-  ctx.textAlign = 'right';
-  ctx.fillStyle = '#9CA3AF';
-  ctx.font = '600 24px "JetBrains Mono", monospace';
-  ctx.fillText(spec.time, x + w - 26, y + 52);
+  // Big title: it is the one line that has to read at hero scale
+  ctx.font = '900 54px "Nunito Sans", sans-serif';
+  ctx.fillText(spec.title, x + 116, y + 82, w - 136);
 
   // Two data lines
   ctx.textAlign = 'left';
   ctx.fillStyle = '#4B5563';
-  ctx.font = '600 31px "Nunito Sans", sans-serif';
-  ctx.fillText(spec.l1, x + 40, y + 160, w - 70);
-  ctx.fillText(spec.l2, x + 40, y + 206, w - 70);
+  ctx.font = '700 36px "Nunito Sans", sans-serif';
+  ctx.fillText(spec.l1, x + 40, y + 162, w - 70);
+  ctx.fillText(spec.l2, x + 40, y + 210, w - 70);
 
   // Status chip
   const label = done ? 'DONE' : spec.problem;
-  ctx.font = '900 30px "Nunito Sans", sans-serif';
+  ctx.font = '900 32px "Nunito Sans", sans-serif';
   const tw = ctx.measureText(label).width;
   const chipW = tw + (done ? 92 : 56);
   const cx0 = x + 40, cy0 = y + h - 92;
@@ -259,7 +256,10 @@ function mulberry32(seed: number) {
   };
 }
 
-const easeInOut = (x: number) => (x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2);
+// Card quad sample points (fractions of width/height): 4 corners + centre
+const QUAD: [number, number][] = [[-0.5, -0.5], [0.5, -0.5], [0.5, 0.5], [-0.5, 0.5], [0, 0]];
+
+const easeInOut =(x: number) => (x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2);
 
 // Mix shader for selective bloom (bloom texture added on top of the base pass)
 const MIX_SHADER = {
@@ -268,24 +268,35 @@ const MIX_SHADER = {
 };
 
 // Debug/QA hook (only populated with ?heroDebug or in poster mode)
+type ScreenBox = { minX: number; maxX: number; minY: number; maxY: number };
 export interface HeroV3Debug {
   ready: boolean;
   p: number;
-  lorry: { minX: number; maxX: number; minY: number; maxY: number };
+  // Screen-space boxes as fractions of the canvas (0..1, y down); null when nothing visible
+  lorry: ScreenBox;
+  cards: ScreenBox | null;
+  node: ScreenBox | null;
+  safe: HeroSafeRegion;
   cardsInTextZone: number;
   cardsVisible: number;
   frames: number;
+  check?: (steps: number) => { samples: number; points: number; violations: number; minClearance: number; worst: string };
 }
+
+// Part of the canvas the subject (lorry, cards, node) must stay inside, as
+// fractions of the canvas (y down). HeroV3 measures it from the text column.
+export interface HeroSafeRegion { x0: number; x1: number; y0: number; y1: number }
 
 interface HeroV3SceneProps {
   progressRef: React.MutableRefObject<number>;
+  safeRef: React.MutableRefObject<HeroSafeRegion>;
   poster: boolean;
   debug: boolean;
   onReady: () => void;
   onLost?: () => void;
 }
 
-export default function HeroV3Scene({ progressRef, poster, debug, onReady, onLost }: HeroV3SceneProps) {
+export default function HeroV3Scene({ progressRef, safeRef, poster, debug, onReady, onLost }: HeroV3SceneProps) {
   const mountRef = useRef<HTMLDivElement>(null);
   const miniRef = useRef<HTMLCanvasElement>(null);
   const cbRef = useRef({ onReady, onLost });
@@ -515,25 +526,34 @@ export default function HeroV3Scene({ progressRef, poster, debug, onReady, onLos
     const nodeLocal = new THREE.Vector3();
 
     // ── Cards ───────────────────────────────────────────────────────────────
+    // Hard rule: no card ever intersects the lorry. Every card is bounded by a
+    // sphere of radius CARD_R * scale around its centre; keeping that centre
+    // outside the lorry box grown by (KEEP_OUT + radius) on every axis
+    // guarantees all four corners stay at least KEEP_OUT away from the lorry,
+    // whatever way the card is facing, wobbling or flipping.
     interface Card {
       group: THREE.Group; fm: THREE.MeshBasicMaterial; bm: THREE.MeshBasicMaterial;
-      theta: number; omega: number; rx: number; rzF: number; rzB: number; y: number;
-      ph: number; f1: number; f2: number; f3: number; cap: number;
+      roof: boolean; s0: number; d: number; ax: number; az: number; y: number;
+      drift: number; ph: number; f1: number; f2: number; f3: number; cap: number;
     }
     const cards: Card[] = [];
-    const CARD_COUNT = isMobile ? 12 : 22;
-    const CARD_W = isMobile ? 3.8 : 3.0;
+    const CARD_COUNT = isMobile ? 12 : 13;
+    const CARD_W = isMobile ? 4.0 : 4.8;
+    const CARD_H = (CARD_W * TEX_H) / TEX_W;
+    const CARD_R = Math.hypot(CARD_W / 2, CARD_H / 2);
+    const KEEP_OUT = 0.5;
+    const JITTER = 0.3;
     const CAP_DUR = 0.1;
-    const streamA = new THREE.Vector3();
     const streamB = new THREE.Vector3();
 
     function buildCards() {
       const aniso = renderer.capabilities.getMaxAnisotropy();
       const front = CARD_TYPES.map((t) => track(drawCard(t, false, aniso)));
       const back = CARD_TYPES.map((t) => track(drawCard(t, true, aniso)));
-      const geo = track(new THREE.PlaneGeometry(CARD_W, (CARD_W * TEX_H) / TEX_W));
+      const geo = track(new THREE.PlaneGeometry(CARD_W, CARD_H));
       const rng = mulberry32(42);
       const order = Array.from({ length: CARD_COUNT }, (_, i) => i).sort(() => rng() - 0.5);
+      const ringCount = Math.ceil(CARD_COUNT / 2);
       for (let i = 0; i < CARD_COUNT; i++) {
         const type = i % CARD_TYPES.length;
         const fm = track(new THREE.MeshBasicMaterial({ map: front[type], transparent: true, alphaTest: 0.02, fog: false }));
@@ -544,15 +564,58 @@ export default function HeroV3Scene({ progressRef, poster, debug, onReady, onLos
         const group = new THREE.Group();
         group.add(fMesh, bMesh);
         rig.add(group);
+        const roof = i >= ringCount;
+        const ri = roof ? i - ringCount : i;
+        const rn = roof ? CARD_COUNT - ringCount : ringCount;
         cards.push({
-          group, fm, bm,
-          theta: i * 2.39996 + rng() * 0.4,
-          omega: (0.05 + rng() * 0.07) * (rng() < 0.3 ? -1 : 1),
-          rx: rng(), rzF: rng(), rzB: rng(), y: rng(),
-          ph: rng() * Math.PI * 2, f1: 0.8 + rng() * 0.9, f2: 1.1 + rng() * 1.2, f3: 0.7 + rng() * 0.8,
+          group, fm, bm, roof,
+          // ring cards: spread round the lorry on a rounded rectangle
+          s0: (ri + 0.15 + rng() * 0.5) / rn,
+          d: KEEP_OUT + CARD_R + JITTER + 0.1 + rng() * 0.6,
+          // roof cards: hover over the lorry's footprint, above its roof
+          ax: (rng() - 0.5) * 1.6, az: (ri + 0.5) / rn * 2 - 1 + (rng() - 0.5) * 0.25,
+          y: rng(),
+          drift: 0.5 + rng() * 0.6,
+          ph: rng() * Math.PI * 2, f1: 0.8 + rng() * 0.9, f2: 1.1 + rng() * 1.2, f3: 0.25 + rng() * 0.3,
           cap: 0.35 + (order[i] / Math.max(1, CARD_COUNT - 1)) * 0.2,
         });
       }
+    }
+
+    // Point on a rounded rectangle offset d outside the lorry footprint
+    // (u in 0..1 around the perimeter). Its distance to the footprint is d.
+    function stadium(u: number, d: number, out: THREE.Vector3) {
+      const hx = halfX, hz = halfZ;
+      const segs = [2 * hz, (Math.PI / 2) * d, 2 * hx, (Math.PI / 2) * d, 2 * hz, (Math.PI / 2) * d, 2 * hx, (Math.PI / 2) * d];
+      const total = segs.reduce((a, b) => a + b, 0);
+      let s = (((u % 1) + 1) % 1) * total;
+      let i = 0;
+      while (s > segs[i] && i < 7) { s -= segs[i]; i++; }
+      const f = segs[i] > 0 ? s / segs[i] : 0;
+      const arc = (cx: number, cz: number, a0: number) => out.set(cx + d * Math.cos(a0 + f * Math.PI / 2), 0, cz + d * Math.sin(a0 + f * Math.PI / 2));
+      switch (i) {
+        case 0: return out.set(hx + d, 0, -hz + f * 2 * hz);
+        case 1: return arc(hx, hz, 0);
+        case 2: return out.set(hx - f * 2 * hx, 0, hz + d);
+        case 3: return arc(-hx, hz, Math.PI / 2);
+        case 4: return out.set(-hx - d, 0, hz - f * 2 * hz);
+        case 5: return arc(-hx, -hz, Math.PI);
+        case 6: return out.set(-hx + f * 2 * hx, 0, -hz - d);
+        default: return arc(hx, -hz, Math.PI * 1.5);
+      }
+    }
+
+    // Final safety net (should rarely act): if a card centre is inside the
+    // grown lorry box, push it out through the nearest side or the roof
+    // (captured cards always go over the roof). Never through the ground.
+    function keepOut(pos: THREE.Vector3, r: number, overTheTop: boolean) {
+      const g = KEEP_OUT + r + 0.02;
+      const ex = halfX + g, ez = halfZ + g, top = lorryH + 0.02 + g;
+      if (Math.abs(pos.x) >= ex || Math.abs(pos.z) >= ez || pos.y >= top) return;
+      const px = ex - Math.abs(pos.x), pz = ez - Math.abs(pos.z), py = top - pos.y;
+      if (overTheTop || (py <= px && py <= pz)) pos.y = top;
+      else if (px <= pz) pos.x = Math.sign(pos.x || 1) * ex;
+      else pos.z = Math.sign(pos.z || 1) * ez;
     }
 
     // ── Bloom (desktop only, node only) ─────────────────────────────────────
@@ -656,10 +719,10 @@ export default function HeroV3Scene({ progressRef, poster, debug, onReady, onLos
 
         model.add(root);
         blob.scale.set(fs.x * 1.9, fs.z * 1.18, 1);
-        nodeLocal.set(0, lorryH + 2.6, halfZ - 1.2);
+        // Node sits above the cab, clear of a full-size card's keep-out
+        nodeLocal.set(0, lorryH + KEEP_OUT + CARD_R + 0.6, halfZ * 0.55);
         node.position.copy(nodeLocal);
-        streamA.set(halfX + 6.5, 1.6, -halfZ * 0.15);
-        streamB.set(halfX + 3.0, lorryH + 1.4, halfZ * 0.55);
+        streamB.set(halfX + 1.2, lorryH + KEEP_OUT + CARD_R + 1.2, halfZ * 0.2);
         modelReady = true;
         maybeReady();
       },
@@ -688,21 +751,37 @@ export default function HeroV3Scene({ progressRef, poster, debug, onReady, onLos
     }
 
     // Remove any tree the camera would pass through or look through on its way
-    // along all three shots, so no frame is ever dominated by foliage.
+    // along all three shots, or that would ever sit behind the text column, so
+    // no frame is dominated by foliage and the copy always has a clean backdrop.
     function cullTrees() {
       const path: [THREE.Vector3, THREE.Vector3][] = [];
+      const hide = new Array(spots.length).fill(false);
+      const pos = new THREE.Vector3();
+      const scl = new THREE.Vector3();
+      const qq = new THREE.Quaternion();
       for (let p = 0; p <= 1.0001; p += 0.02) {
-        placeRig(p);
-        placeCamera(p);
+        layout(p, 0);
         path.push([camera.position.clone(), aimW.clone()]);
+        const safe = safeRef.current;
+        spots.forEach((m, i) => {
+          if (hide[i]) return;
+          m.decompose(pos, qq, scl);
+          // canopy top, trunk base and both canopy sides
+          for (const [dx, dy] of [[0, 1.3], [0, -1.3], [1, 0], [-1, 0]]) {
+            v.set(pos.x + dx * scl.x, pos.y + dy * scl.y, pos.z).project(camera);
+            if (v.z > 1 || v.z < -1) continue;
+            const sx = (v.x + 1) / 2, sy = (1 - v.y) / 2;
+            if (sx < -0.05 || sx > 1.05 || sy < -0.05 || sy > 1.05) continue;
+            if ((isMobile && sy < safe.y0) || (!isMobile && sx < safe.x0)) { hide[i] = true; return; }
+          }
+        });
       }
       const line = new THREE.Line3();
-      const pos = new THREE.Vector3();
       const closest = new THREE.Vector3();
       const zero = new THREE.Matrix4().makeScale(0, 0, 0);
       spots.forEach((m, i) => {
         pos.setFromMatrixPosition(m);
-        const blocked = path.some(([c, a]) => {
+        const blocked = hide[i] || path.some(([c, a]) => {
           if (c.distanceTo(pos) < 22) return true;
           line.set(c, a);
           line.closestPointToPoint(pos, true, closest);
@@ -715,8 +794,39 @@ export default function HeroV3Scene({ progressRef, poster, debug, onReady, onLos
     }
 
     // ── Debug hook ──────────────────────────────────────────────────────────
-    const dbg: HeroV3Debug = { ready: false, p: 0, lorry: { minX: 0, maxX: 0, minY: 0, maxY: 0 }, cardsInTextZone: 0, cardsVisible: 0, frames: 0 };
+    const dbg: HeroV3Debug = { ready: false, p: 0, lorry: { minX: 0, maxX: 0, minY: 0, maxY: 0 }, cards: null, node: null, safe: { ...safeRef.current }, cardsInTextZone: 0, cardsVisible: 0, frames: 0 };
     if (debug || poster) (window as unknown as { __heroV3: HeroV3Debug }).__heroV3 = dbg;
+
+    // Deterministic keep-out proof: sample progress 0..1 at `steps` points and
+    // several wobble times; test every card's 4 corners + centre against the
+    // lorry box grown by KEEP_OUT. Returns violations and the min clearance.
+    dbg.check = (steps: number) => {
+      let violations = 0, points = 0, samples = 0, minClearance = Infinity, worst = '';
+      const topY = lorryH + 0.012; // includes the idle bounce
+      for (let i = 0; i <= steps; i++) {
+        const p = i / steps;
+        for (const t of [0, 2.3, 7.9, 19.4, 41.7, 88.1]) {
+          layout(p, t);
+          rig.updateMatrixWorld(true);
+          samples++;
+          cards.forEach((c, ci) => {
+            if (!c.group.visible) return;
+            for (const [qx, qy] of QUAD) {
+              v.set(qx * CARD_W, qy * CARD_H, 0).applyMatrix4(c.group.matrixWorld);
+              rig.worldToLocal(v);
+              points++;
+              const inside = Math.abs(v.x) < halfX + KEEP_OUT && Math.abs(v.z) < halfZ + KEEP_OUT && v.y < topY + KEEP_OUT && v.y > -KEEP_OUT;
+              if (inside) violations++;
+              const dx = Math.max(Math.abs(v.x) - halfX, 0), dz = Math.max(Math.abs(v.z) - halfZ, 0), dy = Math.max(-v.y, v.y - topY, 0);
+              const cl = Math.hypot(dx, dy, dz);
+              if (cl < minClearance) { minClearance = cl; worst = `p=${p.toFixed(3)} t=${t} card=${ci}${c.roof ? ' roof' : ' ring'}${c.group.scale.x < 1 ? ' shrinking' : ''}`; }
+            }
+          });
+        }
+      }
+      snap = true;
+      return { samples, points, violations, minClearance, worst };
+    };
 
     // ── Camera solve ────────────────────────────────────────────────────────
     const shot = { ...shots[0] };
@@ -739,30 +849,72 @@ export default function HeroV3Scene({ progressRef, poster, debug, onReady, onLos
       return true;
     }
 
+    // Subject = lorry box + every visible card (as a sphere) + the node.
+    // Spheres are stored in rig-local space: [x, y, z, radius].
+    const spheres: number[][] = [];
+    const ext = { minX: 0, maxX: 0, minY: 0, maxY: 0 };
+    function projectSubject(): boolean {
+      if (!projectLorry()) return false;
+      ext.minX = box.minX; ext.maxX = box.maxX; ext.minY = box.minY; ext.maxY = box.maxY;
+      const f = 1 / Math.tan(THREE.MathUtils.degToRad(camera.fov) / 2);
+      for (const [x, y, z, r] of spheres) {
+        v.set(x, y, z).applyMatrix4(rig.matrixWorld).applyMatrix4(camera.matrixWorldInverse);
+        const depth = -v.z;
+        if (depth < camera.near + r) return false;
+        const ry = (r * f) / depth;
+        const rx = ry / camera.aspect;
+        v.applyMatrix4(camera.projectionMatrix);
+        ext.minX = Math.min(ext.minX, v.x - rx); ext.maxX = Math.max(ext.maxX, v.x + rx);
+        ext.minY = Math.min(ext.minY, v.y - ry); ext.maxY = Math.max(ext.maxY, v.y + ry);
+      }
+      return true;
+    }
+
+    // Camera: direction from the shot, distance = the larger of (a) the shot's
+    // lorry size and (b) whatever keeps the whole subject inside the safe
+    // region (clear of the text column, inside the frame). Lens shift then
+    // places the subject inside that region.
     function placeCamera(p: number) {
       sampleShot(shots, p, shot);
+      const safe = safeRef.current;
+      const X0 = safe.x0 * 2 - 1, X1 = safe.x1 * 2 - 1;
+      const Y0 = 1 - safe.y1 * 2, Y1 = 1 - safe.y0 * 2;
       camera.fov = shot.fov;
       camera.aspect = W / H;
-      camera.setViewOffset(W, H, (-shot.sx * W) / 2, (shot.sy * H) / 2, W, H);
+      camera.clearViewOffset();
       camera.updateProjectionMatrix();
       const yaw = THREE.MathUtils.degToRad(shot.yaw);
       const pitch = THREE.MathUtils.degToRad(shot.pitch);
       aimW.set(0, lorryH * shot.ay, halfZ * shot.az).applyMatrix4(rig.matrixWorld);
       dirW.set(Math.sin(yaw) * Math.cos(pitch), Math.sin(pitch), Math.cos(yaw) * Math.cos(pitch)).applyQuaternion(rig.quaternion);
-      let lo = Math.log(4), hi = Math.log(900);
-      for (let i = 0; i < 22; i++) {
-        const mid = (lo + hi) / 2;
-        camera.position.copy(aimW).addScaledVector(dirW, Math.exp(mid));
+      const put = (d: number) => {
+        camera.position.copy(aimW).addScaledVector(dirW, d);
         camera.lookAt(aimW);
         camera.updateMatrixWorld();
-        const ok = projectLorry();
-        const size = ok ? ((box.maxX - box.minX) / 2) * (1 - shot.fh) + ((box.maxY - box.minY) / 2) * shot.fh : Infinity;
-        if (size > shot.size) lo = mid; else hi = mid;
-      }
-      camera.position.copy(aimW).addScaledVector(dirW, Math.exp(hi));
-      camera.lookAt(aimW);
-      camera.updateMatrixWorld();
-      projectLorry();
+      };
+      const solve = (tooClose: () => boolean) => {
+        let lo = Math.log(4), hi = Math.log(1500);
+        for (let i = 0; i < 24; i++) {
+          const mid = (lo + hi) / 2;
+          put(Math.exp(mid));
+          if (tooClose()) lo = mid; else hi = mid;
+        }
+        return Math.exp(hi);
+      };
+      const dSize = solve(() => {
+        if (!projectLorry()) return true;
+        return ((box.maxX - box.minX) / 2) * (1 - shot.fh) + ((box.maxY - box.minY) / 2) * shot.fh > shot.size;
+      });
+      const dFit = solve(() => !projectSubject() || ext.maxX - ext.minX > X1 - X0 || ext.maxY - ext.minY > Y1 - Y0);
+      put(Math.max(dSize, dFit));
+      projectSubject();
+      // Lens shift: the shot's preferred anchor, clamped so the subject stays in the region
+      const clampShift = (want: number, lo: number, hi: number) => (lo > hi ? (lo + hi) / 2 : Math.min(hi, Math.max(lo, want)));
+      const sx = clampShift(shot.sx, X0 - ext.minX, X1 - ext.maxX);
+      const sy = clampShift(shot.sy, Y0 - ext.minY, Y1 - ext.maxY);
+      camera.setViewOffset(W, H, (-sx * W) / 2, (sy * H) / 2, W, H);
+      camera.updateProjectionMatrix();
+      projectSubject();
     }
 
     // ── Per-frame layout ────────────────────────────────────────────────────
@@ -787,6 +939,60 @@ export default function HeroV3Scene({ progressRef, poster, debug, onReady, onLos
       model.position.y = Math.sin(t * 6.0) * 0.012 * smoothstep(0.3, 0.4, p);
       for (const w of wheels) w.rotation.x = drive / wheelRadius;
 
+      // Agent node: switches on at the start of act 2, off as act 3 begins
+      const on = smoothstep(0.33, 0.39, p) * (1 - smoothstep(0.6, 0.655, p));
+      let pulse = 0;
+
+      // Cards: positions first (the camera framing depends on them)
+      const chaos = 1 - 0.65 * smoothstep(0.34, 0.46, p);
+      spheres.length = 0;
+      const p1 = new THREE.Vector3();
+      for (const c of cards) {
+        const k = clamp01((p - c.cap) / CAP_DUR);
+        if (k >= 1) { c.group.visible = false; continue; }
+        c.group.visible = true;
+        const s = k < 0.72 ? 1 : 1 - 0.88 * easeInOut((k - 0.72) / 0.28);
+        const jit = JITTER * chaos;
+        if (c.roof) {
+          // Hover above the roof: clear of the lorry by construction
+          const top = lorryH + KEEP_OUT + CARD_R + JITTER + 0.1;
+          chaosPos.set(
+            c.ax * (halfX + 0.8) + Math.sin(t * c.f3 + c.ph) * c.drift,
+            top + c.y * 1.4,
+            c.az * halfZ * 0.85 + Math.cos(t * c.f3 * 0.8 + c.ph) * c.drift,
+          );
+        } else {
+          // Drift a little around a rounded rectangle at clearance d
+          stadium(c.s0 + (Math.sin(t * c.f3 + c.ph) * c.drift) / 40, c.d, chaosPos);
+          chaosPos.y = lorryH * (0.3 + c.y * 0.9);
+        }
+        chaosPos.x += Math.sin(t * c.f2 + c.ph) * jit;
+        chaosPos.y += Math.sin(t * c.f1 + c.ph) * jit;
+        chaosPos.z += Math.cos(t * c.f2 * 0.7 + c.ph) * jit;
+        if (k <= 0) {
+          c.group.position.copy(chaosPos);
+        } else {
+          // Captured: lift straight up over the roof, then into one stream to the node
+          const e = easeInOut(k);
+          const a = 1 - e;
+          p1.copy(chaosPos);
+          p1.y = Math.max(chaosPos.y, lorryH + KEEP_OUT + CARD_R + 0.8);
+          c.group.position.set(0, 0, 0)
+            .addScaledVector(chaosPos, a * a * a)
+            .addScaledVector(p1, 3 * a * a * e)
+            .addScaledVector(streamB, 3 * a * e * e)
+            .addScaledVector(nodeLocal, e * e * e);
+          pulse += Math.exp(-Math.pow((k - 0.97) / 0.05, 2));
+        }
+        keepOut(c.group.position, CARD_R * s, k > 0);
+        c.group.scale.setScalar(s);
+        const o = 1 - smoothstep(0.82, 1, k);
+        c.fm.opacity = o;
+        c.bm.opacity = o;
+        if (o > 0.05) spheres.push([c.group.position.x, c.group.position.y, c.group.position.z, CARD_R * s]);
+      }
+      if (on > 0.05) spheres.push([nodeLocal.x, nodeLocal.y, nodeLocal.z, 2.1 * on]);
+
       placeCamera(p);
 
       // Sun + shadow camera follow the lorry
@@ -794,59 +1000,41 @@ export default function HeroV3Scene({ progressRef, poster, debug, onReady, onLos
       sun.position.copy(rig.position).add(SUN_OFFSET);
       sun.target.updateMatrixWorld();
 
-      // Agent node: switches on at the start of act 2, off as act 3 begins
-      const on = smoothstep(0.33, 0.39, p) * (1 - smoothstep(0.6, 0.655, p));
-      let pulse = 0;
-
-      // Cards
-      const chaos = 1 - 0.65 * smoothstep(0.34, 0.46, p);
+      // Orientation: face the camera, wobble while chaotic, flip to DONE in the stream
       camLocal.copy(camera.position);
       rig.worldToLocal(camLocal);
       let inText = 0, vis = 0;
+      let cb: ScreenBox | null = null;
       for (const c of cards) {
+        if (!c.group.visible) continue;
         const k = clamp01((p - c.cap) / CAP_DUR);
-        if (k >= 1) { c.group.visible = false; continue; }
-        c.group.visible = true;
-        const ang = c.theta + c.omega * t;
-        const ca = Math.cos(ang), sa = Math.sin(ang);
-        const rx = halfX + 3.0 + c.rx * 4.5;
-        const rz = sa > 0 ? halfZ + 1.0 + c.rzF * 1.6 : halfZ + 1.2 + c.rzB * 3.0;
-        chaosPos.set(
-          rx * ca + Math.sin(t * c.f2 + c.ph) * 0.3 * chaos,
-          lorryH * 0.8 + c.y * lorryH * 1.6 + Math.sin(t * c.f1 + c.ph) * 0.4 * chaos,
-          rz * sa - halfZ * 0.3 + Math.cos(t * c.f3 + c.ph) * 0.3 * chaos,
-        );
-        if (k <= 0) {
-          c.group.position.copy(chaosPos);
-        } else {
-          // Cubic bezier: chaos position -> shared stream -> node
-          const e = easeInOut(k);
-          const a = 1 - e;
-          c.group.position.set(0, 0, 0)
-            .addScaledVector(chaosPos, a * a * a)
-            .addScaledVector(streamA, 3 * a * a * e)
-            .addScaledVector(streamB, 3 * a * e * e)
-            .addScaledVector(nodeLocal, e * e * e);
-          pulse += Math.exp(-Math.pow((k - 0.97) / 0.05, 2));
-        }
-        // Face the camera, wobble while chaotic, flip to DONE in the stream
         q.copy(camLocal);
         c.group.lookAt(rig.localToWorld(q));
         const wob = chaos * (1 - k);
         c.group.rotateZ(Math.sin(t * c.f1 + c.ph) * 0.2 * wob);
         c.group.rotateX(Math.cos(t * c.f2 + c.ph) * 0.16 * wob);
         c.group.rotateY(Math.PI * easeInOut(clamp01((k - 0.3) / 0.3)));
-        const s = k < 0.72 ? 1 : 1 - 0.88 * easeInOut((k - 0.72) / 0.28);
-        c.group.scale.setScalar(s);
-        const o = 1 - smoothstep(0.82, 1, k);
-        c.fm.opacity = o;
-        c.bm.opacity = o;
         if (debug || poster) {
-          v.copy(c.group.position).applyMatrix4(rig.matrixWorld).project(camera);
+          c.group.updateMatrixWorld(true);
           vis++;
-          if ((v.x + 1) / 2 < 0.4) inText++;
+          let left = Infinity;
+          for (const [qx, qy] of QUAD) {
+            v.set(qx * CARD_W, qy * CARD_H, 0).applyMatrix4(c.group.matrixWorld).project(camera);
+            const sx = (v.x + 1) / 2, sy = (1 - v.y) / 2;
+            left = Math.min(left, sx);
+            cb = cb ? { minX: Math.min(cb.minX, sx), maxX: Math.max(cb.maxX, sx), minY: Math.min(cb.minY, sy), maxY: Math.max(cb.maxY, sy) } : { minX: sx, maxX: sx, minY: sy, maxY: sy };
+          }
+          if (left < safeRef.current.x0) inText++;
         }
       }
+      dbg.cards = cb;
+      if (on > 0.05) {
+        v.copy(nodeLocal).applyMatrix4(rig.matrixWorld).project(camera);
+        const r = (2.1 * on) / Math.tan(THREE.MathUtils.degToRad(camera.fov) / 2) / camera.position.distanceTo(v.copy(nodeLocal).applyMatrix4(rig.matrixWorld));
+        v.copy(nodeLocal).applyMatrix4(rig.matrixWorld).project(camera);
+        dbg.node = { minX: (v.x - r / camera.aspect + 1) / 2, maxX: (v.x + r / camera.aspect + 1) / 2, minY: (1 - v.y - r) / 2, maxY: (1 - v.y + r) / 2 };
+      } else dbg.node = null;
+      dbg.safe = { ...safeRef.current };
 
       const pul = Math.min(1, pulse);
       node.visible = on > 0.002;
@@ -977,7 +1165,7 @@ export default function HeroV3Scene({ progressRef, poster, debug, onReady, onLos
       renderer.dispose();
       if (mount.contains(renderer.domElement)) mount.removeChild(renderer.domElement);
     };
-  }, [poster, debug, progressRef]);
+  }, [poster, debug, progressRef, safeRef]);
 
   return (
     <>

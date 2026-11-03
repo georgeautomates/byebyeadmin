@@ -21,6 +21,8 @@ import {
 
 gsap.registerPlugin(ScrollTrigger);
 
+import type { HeroSafeRegion } from './HeroV3Scene';
+
 const HeroV3Scene = dynamic(() => import('./HeroV3Scene'), { ssr: false, loading: () => null });
 
 interface Act { headline: string; highlight: string; sub: string; label: string }
@@ -112,6 +114,10 @@ export function HeroV3() {
   const endFadeRef = useRef<HTMLDivElement>(null);
   const progressRef = useRef(0);
   const stickyRef = useRef<HTMLDivElement>(null);
+  const barRef = useRef<HTMLDivElement>(null);
+  // Region of the canvas the lorry, cards and node must stay inside (kept
+  // clear of the text column). Measured from the real DOM, read every frame.
+  const safeRef = useRef<HeroSafeRegion>({ x0: 0.47, x1: 0.97, y0: 0.17, y1: 0.95 });
   const stickyTop = () => (stickyRef.current ? parseFloat(getComputedStyle(stickyRef.current).top) || 0 : 0);
   const actRef = useRef(0);
 
@@ -166,6 +172,49 @@ export function HeroV3() {
     setMode(mq.matches && !pp ? 'reduced' : 'motion');
   }, []);
 
+  // Measure the text column so the 3D subject is framed clear of it.
+  // Desktop: everything right of the widest act (+32px). Mobile: everything
+  // below the tallest act (+16px) and above the bottom CTAs.
+  useEffect(() => {
+    const measure = () => {
+      const sticky = stickyRef.current;
+      if (!sticky) return;
+      const s = sticky.getBoundingClientRect();
+      if (!s.width || !s.height) return;
+      let right = 0, bottom = 0;
+      actRefs.current.forEach((el) => {
+        if (!el) return;
+        const r = el.getBoundingClientRect();
+        right = Math.max(right, r.right - s.left);
+        bottom = Math.max(bottom, r.bottom - s.top);
+      });
+      const bar = barRef.current?.getBoundingClientRect();
+      const barBottom = bar ? bar.bottom - s.top : 0;
+      if (window.innerWidth >= 768) {
+        safeRef.current = {
+          x0: Math.min(0.6, (right + 32) / s.width),
+          x1: 0.97,
+          y0: Math.max(0.06, (barBottom + 16) / s.height),
+          y1: 0.95,
+        };
+      } else {
+        const cta = ctaOutRef.current?.getBoundingClientRect();
+        const ctaTop = cta && cta.height > 0 ? cta.top - s.top : s.height * 0.97;
+        safeRef.current = {
+          x0: 0.03,
+          x1: 0.97,
+          y0: Math.min(0.6, (bottom + 16) / s.height),
+          y1: Math.max(0.7, (ctaTop - 12) / s.height),
+        };
+      }
+    };
+    measure();
+    const id = requestAnimationFrame(measure);
+    document.fonts?.ready.then(measure).catch(() => undefined);
+    window.addEventListener('resize', measure);
+    return () => { cancelAnimationFrame(id); window.removeEventListener('resize', measure); };
+  }, [mode, isMobile, poster]);
+
   // Scroll -> progress
   useEffect(() => {
     if (mode !== 'motion') return;
@@ -212,7 +261,7 @@ export function HeroV3() {
   return (
     <section ref={rootRef} className="hv3-root" aria-label="ByeByeAdmin: AI that does your haulage admin">
       <style>{CSS}</style>
-      {posterMode && <style>{'nav,nextjs-portal{display:none !important}.hv3-sticky{top:0 !important;height:100vh !important}'}</style>}
+      {posterMode && <style>{'nav,nextjs-portal{display:none !important}.hv3-sticky{top:0 !important;height:100vh !important}.hv3-grad,.hv3-end,.hv3-bar,.hv3-acts,.hv3-act,.hv3-cta-out,.hv3-hint{visibility:hidden !important}'}</style>}
 
       <div ref={stickyRef} className="hv3-sticky">
         {/* Posters + 3D canvas */}
@@ -248,6 +297,7 @@ export function HeroV3() {
             >
               <HeroV3Scene
                 progressRef={progressRef}
+                safeRef={safeRef}
                 poster={posterMode}
                 debug={debug}
                 onReady={onSceneReady}
@@ -257,7 +307,9 @@ export function HeroV3() {
           )}
         </div>
 
-        {!posterMode && (
+        {/* Text layer. Hidden (but still laid out) in poster mode so the scene can
+            frame itself around the same text column the live page has. */}
+        {(
           <>
             {/* One subtle gradient for legibility */}
             <div className="hv3-grad" />
@@ -265,6 +317,7 @@ export function HeroV3() {
             {/* Fade into the next section, only at the very end */}
             <div
               ref={endFadeRef}
+              className="hv3-end"
               style={{
                 position: 'absolute', left: 0, right: 0, bottom: 0, height: 90, opacity: 0,
                 background: `linear-gradient(to bottom, rgba(255,255,255,0), ${C.bgWhite})`, pointerEvents: 'none',
@@ -272,7 +325,7 @@ export function HeroV3() {
             />
 
             {/* Progress bar */}
-            <div className="hv3-bar" style={{ zIndex: 3 }}>
+            <div ref={barRef} className="hv3-bar" style={{ zIndex: 3 }}>
               <ProgressBar active={activeAct} fillRef={fillRef} onStop={scrollToAct} />
             </div>
 
