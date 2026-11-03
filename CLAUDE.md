@@ -3,20 +3,30 @@
 ## What this repo is
 
 Two things in one repo:
-- **Root** — Next.js marketing site for byebyeadmin.co.uk
+- **Root** — Next.js marketing site for byebyeadmin.com
 - **`ops/`** — BBA ops infrastructure (skills, agents, project contexts, memory). See `ops/CLAUDE.md`.
 
 ---
 
-## Site: byebyeadmin.co.uk
+## Site: byebyeadmin.com
 
 B2B marketing site for a UK haulage AI automation service. Target audience: UK fleet operators running 3–100 vehicles. Built with Next.js (App Router), Three.js for the 3D hero, GSAP ScrollTrigger for scroll-driven animations, and Lenis for smooth scrolling.
 
-## Deployment
+## Branching & deployment
+
+- **`staging`** is the sandbox. All website work happens here (or on feature branches off it).
+- **`main`** = production (byebyeadmin.com). Only changes by merging `staging` → `main`.
+- Vercel projects: `byebyeadmin` (prod, byebyeadmin.com) and `byebyeadmin-staging` (sandbox, byebyeadmin-staging.vercel.app). Both are Git-connected to `georgeautomates/byebyeadmin`.
+- Pushing a non-`main` branch should create a Vercel preview at `byebyeadmin-git-<branch>-georgeautomates-projects.vercel.app` (Vercel login required to view).
+- Never commit other projects into this repo (Heights Stage 2 lives in its own repo).
+
+The local `.vercel/` link points at **`byebyeadmin-staging`**, so CLI deploys go to staging, not byebyeadmin.com:
 
 ```bash
-PATH="/Users/george/homebrew/bin:/Users/george/homebrew/Cellar/node/25.6.1/bin:$PATH" NODE_TLS_REJECT_UNAUTHORIZED=0 vercel deploy --prod
+PATH="/Users/george/homebrew/bin:/Users/george/homebrew/Cellar/node/25.6.1/bin:$PATH" NODE_TLS_REJECT_UNAUTHORIZED=0 vercel deploy
 ```
+
+Production deploys happen by merging to `main` and pushing, not via the CLI.
 
 TypeScript check before deploying:
 ```bash
