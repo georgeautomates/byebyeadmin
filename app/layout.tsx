@@ -1,5 +1,4 @@
 import type { Metadata, Viewport } from 'next';
-import { Nunito_Sans, JetBrains_Mono, Outfit } from 'next/font/google';
 import './globals.css';
 import { Nav } from '@/components/Nav';
 import { Footer } from '@/components/Footer';
@@ -7,26 +6,8 @@ import { LenisProvider } from '@/components/LenisProvider';
 import { CalendlyProvider } from '@/lib/calendly-context';
 import Script from 'next/script';
 
-const nunitoSans = Nunito_Sans({
-  subsets: ['latin'],
-  weight: ['300', '400', '500', '600', '700', '800', '900'],
-  variable: '--font-nunito',
-  display: 'swap',
-});
-
-const jetbrainsMono = JetBrains_Mono({
-  subsets: ['latin'],
-  weight: ['400', '500', '600', '700'],
-  variable: '--font-mono',
-  display: 'swap',
-});
-
-const outfit = Outfit({
-  subsets: ['latin'],
-  weight: ['400', '500', '600', '700', '800', '900'],
-  variable: '--font-outfit',
-  display: 'swap',
-});
+// Fonts are self-hosted in public/fonts (declared in globals.css) so builds
+// never depend on fetching from Google Fonts.
 
 export const viewport: Viewport = {
   width: 'device-width',
@@ -47,8 +28,10 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${nunitoSans.variable} ${jetbrainsMono.variable} ${outfit.variable}`}>
+    <html lang="en">
       <head>
+        <link rel="preload" href="/fonts/nunito-sans-latin-wght.woff2" as="font" type="font/woff2" crossOrigin="anonymous" />
+        <link rel="preload" href="/fonts/jetbrains-mono-latin-wght.woff2" as="font" type="font/woff2" crossOrigin="anonymous" />
         <Script
           id="gtm-script"
           strategy="afterInteractive"
