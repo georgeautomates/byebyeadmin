@@ -28,9 +28,11 @@ No em dashes. Orange = `highlight` span, as today.
 
 | Act | Scroll | Headline | Highlight | Support line |
 |---|---|---|---|---|
-| 1 · The pile-up | 0–33% | You didn't get into haulage | to do data entry. | Orders typed by hand. PODs chased. Portals checked every hour. |
-| 2 · The sort | 33–66% | It's not software you work in. | It's software that does the work. | It reads the emails, matches the PODs and raises the invoices. Your team just checks it. |
-| 3 · Clear road | 66–100% | 60 hours a month back. | You say bye-bye admin. | We set it up and run it alongside you until it's proven. No IT department, no big switch. |
+| 1 · Problem | 0–33% | Your office runs on manual admin. | It's costing you 60 hours a month. | Orders retyped from emails. PODs chased. Portals checked every hour. All by hand. |
+| 2 · Solution | 33–66% | We build AI that does that admin for you. | Automatically, every day. | It reads the order emails, matches the PODs, checks the portals and raises the invoices. Your team just checks it. |
+| 3 · Outcome | 66–100% | Those 60 hours come back. | You say bye-bye admin. | Invoices out the same day. Nothing missed. We set it up and run it alongside you until it's proven. |
+
+Copy rule (George, 2026-11-03): each act must state its role in plain words. Problem names the pain and its cost, Solution says what we build and what it does, Outcome says what you get. The 60 hours is the through-line: lost in act 1, returned in act 3.
 
 Act 3 keeps both CTAs: **Find Out What's Possible →** (`/assessment`) and **Book a Straight Conversation** (Calendly).
 

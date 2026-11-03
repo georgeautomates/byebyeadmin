@@ -29,21 +29,24 @@ interface Act { headline: string; highlight: string; sub: string; label: string 
 const ACTS: Act[] = [
   {
     label: 'The pile-up',
-    headline: 'You didn’t get into haulage',
-    highlight: 'to do data entry.',
-    sub: 'Orders typed by hand. PODs chased. Portals checked every hour.',
+    // Problem
+    headline: 'Your office runs on manual admin.',
+    highlight: 'It’s costing you 60 hours a month.',
+    sub: 'Orders retyped from emails. PODs chased. Portals checked every hour. All by hand.',
   },
   {
     label: 'The sort',
-    headline: 'It’s not software you work in.',
-    highlight: 'It’s software that does the work.',
-    sub: 'It reads the emails, matches the PODs and raises the invoices. Your team just checks it.',
+    // Solution
+    headline: 'We build AI that does that admin for you.',
+    highlight: 'Automatically, every day.',
+    sub: 'It reads the order emails, matches the PODs, checks the portals and raises the invoices. Your team just checks it.',
   },
   {
     label: 'Clear road',
-    headline: '60 hours a month back.',
+    // Outcome
+    headline: 'Those 60 hours come back.',
     highlight: 'You say bye-bye admin.',
-    sub: 'We set it up and run it alongside you until it’s proven. No IT department, no big switch.',
+    sub: 'Invoices out the same day. Nothing missed. We set it up and run it alongside you until it’s proven.',
   },
 ];
 
