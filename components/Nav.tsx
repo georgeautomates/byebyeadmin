@@ -12,17 +12,11 @@ const NAV_ITEMS = [
   { href: '/contact', label: 'Contact' },
 ];
 
-// Hero section height — matches HeroScroll.tsx (550vh mobile, 500vh desktop)
-const HERO_HEIGHT_VH_DESKTOP = 500;
-const HERO_HEIGHT_VH_MOBILE = 550;
-
 export function Nav() {
   const [scrolled, setScrolled] = useState(false);
-  const [overHero, setOverHero] = useState(false);
   const [isMobile, setIsMobile] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const pathname = usePathname();
-  const isHome = pathname === '/';
 
   useEffect(() => {
     const checkMobile = () => setIsMobile(window.innerWidth < 768);
@@ -32,25 +26,25 @@ export function Nav() {
   }, []);
 
   useEffect(() => {
-    const fn = () => {
-      const y = window.scrollY;
-      const heroVh = window.innerWidth < 768 ? HERO_HEIGHT_VH_MOBILE : HERO_HEIGHT_VH_DESKTOP;
-      const heroEnd = (heroVh / 100) * window.innerHeight;
-      setScrolled(y > 20);
-      setOverHero(isHome && y < heroEnd - 80);
-    };
+    const fn = () => setScrolled(window.scrollY > 20);
     fn();
     window.addEventListener('scroll', fn, { passive: true });
     return () => window.removeEventListener('scroll', fn);
-  }, [isHome]);
+  }, []);
 
-  const dark = isHome && overHero;
+  // The v3 hero is a light scene, so the nav stays in its light style
+  // everywhere (v2 switched to a dark bar over the hero).
+  const dark = false;
 
   return (
     <nav
       style={{
-        position: isMobile ? 'relative' : 'fixed',
-        top: isMobile ? undefined : 0,
+        // Mobile: sticky (keeps its place in the flow on every page, but never
+        // scrolls away). It used to be position: relative, so on the homepage
+        // it scrolled off the top and the hero's sticky viewport (z-index 99)
+        // covered the space for the whole 550vh hero.
+        position: isMobile ? 'sticky' : 'fixed',
+        top: 0,
         left: isMobile ? undefined : 0,
         right: isMobile ? undefined : 0,
         zIndex: 999,

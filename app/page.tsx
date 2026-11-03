@@ -1,9 +1,7 @@
 'use client';
 
-import { useState } from 'react';
 import dynamic from 'next/dynamic';
-import { HeroScroll } from '@/components/HeroScroll';
-import { LoadingScreen } from '@/components/LoadingScreen';
+import { HeroV3 } from '@/components/HeroV3';
 import { AgentShowcaseScroll } from '@/components/AgentShowcaseScroll';
 import { FAQSection } from '@/components/FAQSection';
 import { DemosSection } from '@/components/DemosSection';
@@ -21,15 +19,12 @@ const CTAParticleCanvas = dynamic(
 
 
 export default function HomePage() {
-  const [heroReady, setHeroReady] = useState(false);
   const { openCalendly } = useCalendly();
 
   return (
     <div>
-      <LoadingScreen loaded={heroReady} />
-
-      {/* ── 3D scroll-driven hero (500vh tall) ── */}
-      <HeroScroll onReady={() => setHeroReady(true)} />
+      {/* ── Hero v3: lorry + paperwork story, scroll-driven (300vh) ── */}
+      <HeroV3 />
 
       {/* ── What is BBA — company definition anchor ── */}
       <WhatIsBBASection />
