@@ -37,7 +37,7 @@ const ROUTE_PTS: [number, number][] = [
   [2.5, -94], [6.0, -106], [4.0, -118], [-1.0, -130], [-4.0, -142], [-3.0, -156],
 ];
 const LORRY_START: [number, number] = [5.5, 21];
-const DRIVE_TOTAL = 62; // world units driven across the whole hero
+const DRIVE_TOTAL = 115; // world units driven across the whole hero (route has ~55 more ahead)
 
 // ── Camera shots ─────────────────────────────────────────────────────────────
 // yaw: 0 = in front of the lorry, 90 = side-on, 180 = behind (degrees)
@@ -80,7 +80,9 @@ function sampleShot(shots: Shot[], p: number, out: Shot): Shot {
 
 // ── Lorry drive profile: parked in act 1, rolls in act 2, drives on in act 3 ─
 function buildDriveTable(n = 512) {
-  const vel = (p: number) => smoothstep(0.3, 0.4, p) * (1 + 2.2 * smoothstep(0.64, 0.78, p));
+  // Rolling from the first scroll notch: constant speed through acts 1-2,
+  // accelerating into the act 3 open road.
+  const vel = (p: number) => 1 + 1.5 * smoothstep(0.64, 0.78, p);
   const table = new Float32Array(n + 1);
   for (let i = 1; i <= n; i++) table[i] = table[i - 1] + vel((i - 0.5) / n) / n;
   const total = table[n];
@@ -280,6 +282,14 @@ export interface HeroV3Debug {
   cardsInTextZone: number;
   cardsVisible: number;
   frames: number;
+  drive?: number;
+  wheelDeg?: number;
+  // Screen position (fractions) of a world point, and of the lorry origin
+  screenOf?: (x: number, y: number, z: number) => [number, number];
+  lorryScreen?: () => [number, number];
+  // World position of the visible marker post nearest the lorry
+  nearestPost?: () => [number, number, number] | null;
+  routeLeft?: () => number;
   check?: (steps: number) => { samples: number; points: number; violations: number; minClearance: number; worst: string };
 }
 
@@ -434,25 +444,33 @@ export default function HeroV3Scene({ progressRef, safeRef, poster, debug, onRea
       scene.add(dashes);
     }
 
-    // ── Roadside trees (instanced, deterministic) ───────────────────────────
+    // ── Roadside trees + marker posts (instanced, deterministic) ────────────
+    // These are the speed cues: the camera tracks the lorry, so motion reads
+    // from the road and these objects sliding past. Any instance that would
+    // sit in the text column is scaled away per frame (see maskProps).
     const spots: THREE.Matrix4[] = [];
     const trunks: THREE.Matrix4[] = [];
+    const treeKill: boolean[] = [];
     let canopy: THREE.InstancedMesh | null = null;
     let trunk: THREE.InstancedMesh | null = null;
+    const posts: THREE.Matrix4[] = [];
+    const bands: THREE.Matrix4[] = [];
+    let postMesh: THREE.InstancedMesh | null = null;
+    let bandMesh: THREE.InstancedMesh | null = null;
     {
       const rng = mulberry32(7);
-      const step = isMobile ? 9 : 6.5;
+      const step = isMobile ? 7 : 5;
       for (let s = 0; s < routeLen; s += step) {
         for (const side of [-1, 1]) {
           if (rng() > 0.62) continue;
           const u = s / routeLen;
           route.getPointAt(u, tmpP);
           route.getTangentAt(u, tmpT);
-          const lat = side * (10 + rng() * 18);
+          const lat = side * (8 + rng() * 18);
           const x = tmpP.x - tmpT.z * lat, z = tmpP.z + tmpT.x * lat;
           let near = Infinity;
           for (let i = 0; i <= ROUTE_N; i += 4) near = Math.min(near, Math.hypot(routeSamples[i].x - x, routeSamples[i].z - z));
-          if (near < 8) continue;
+          if (near < 7) continue;
           const h = 3.2 + rng() * 3.2;
           const m = new THREE.Matrix4().compose(new THREE.Vector3(x, h * 0.62, z), new THREE.Quaternion().setFromEuler(new THREE.Euler(0, rng() * 6.28, 0)), new THREE.Vector3(h * 0.42, h * 0.5, h * 0.42));
           spots.push(m);
@@ -470,6 +488,66 @@ export default function HeroV3Scene({ progressRef, safeRef, poster, debug, onRea
       trunk = new THREE.InstancedMesh(trunkGeo, trunkMat, trunks.length);
       trunks.forEach((m, i) => trunk.setMatrixAt(i, m));
       scene.add(trunk);
+      spots.forEach(() => treeKill.push(false));
+
+      // Marker posts on both verges every 6 units: white post, orange band
+      for (let s = 0; s < routeLen; s += 6) {
+        const u = s / routeLen;
+        route.getPointAt(u, tmpP);
+        route.getTangentAt(u, tmpT);
+        for (const side of [-1, 1]) {
+          const lat = side * 4.6;
+          const x = tmpP.x - tmpT.z * lat, z = tmpP.z + tmpT.x * lat;
+          posts.push(new THREE.Matrix4().compose(new THREE.Vector3(x, 0.6, z), new THREE.Quaternion(), new THREE.Vector3(0.11, 1.2, 0.11)));
+          bands.push(new THREE.Matrix4().compose(new THREE.Vector3(x, 1.05, z), new THREE.Quaternion(), new THREE.Vector3(0.125, 0.22, 0.125)));
+        }
+      }
+      const postGeo = track(new THREE.CylinderGeometry(1, 1, 1, 6));
+      postMesh = new THREE.InstancedMesh(postGeo, track(new THREE.MeshLambertMaterial({ color: 0xffffff })), posts.length);
+      bandMesh = new THREE.InstancedMesh(postGeo, track(new THREE.MeshBasicMaterial({ color: ACCENT })), bands.length);
+      posts.forEach((m, i) => postMesh!.setMatrixAt(i, m));
+      bands.forEach((m, i) => bandMesh!.setMatrixAt(i, m));
+      scene.add(postMesh, bandMesh);
+    }
+
+    // Per-frame text-column mask: shrink any roadside instance whose projected
+    // extent reaches into the text column (desktop: left of safe.x0; mobile:
+    // above safe.y0), easing over a narrow band so nothing pops.
+    const mPos = new THREE.Vector3();
+    const mQ = new THREE.Quaternion();
+    const mS = new THREE.Vector3();
+    const mOut = new THREE.Matrix4();
+    function maskOne(base: THREE.Matrix4, killed: boolean): number {
+      if (killed) return 0;
+      base.decompose(mPos, mQ, mS);
+      let edge = Infinity;
+      for (const [dx, dy] of [[0, 1], [0, -1], [1, 0], [-1, 0]]) {
+        mProbe.set(mPos.x + dx * mS.x, mPos.y + dy * mS.y * 0.5, mPos.z).applyMatrix4(camera.matrixWorldInverse);
+        if (mProbe.z > -camera.near) return 1; // behind the camera: invisible anyway
+        mProbe.applyMatrix4(camera.projectionMatrix);
+        edge = Math.min(edge, isMobile ? (1 - mProbe.y) / 2 : (mProbe.x + 1) / 2);
+      }
+      const safe = safeRef.current;
+      return smoothstep(isMobile ? safe.y0 : safe.x0, (isMobile ? safe.y0 : safe.x0) + 0.05, edge);
+    }
+    const mProbe = new THREE.Vector3();
+    function applyMask(mesh: THREE.InstancedMesh | null, list: THREE.Matrix4[], scales: number[]) {
+      if (!mesh) return;
+      list.forEach((base, i) => {
+        base.decompose(mPos, mQ, mS);
+        mS.multiplyScalar(Math.max(0.0001, scales[i]));
+        mOut.compose(mPos, mQ, mS);
+        mesh.setMatrixAt(i, mOut);
+      });
+      mesh.instanceMatrix.needsUpdate = true;
+    }
+    function maskProps() {
+      const ts = spots.map((m, i) => maskOne(m, treeKill[i]));
+      applyMask(canopy, spots, ts);
+      applyMask(trunk, trunks, ts);
+      const ps = posts.map((m) => maskOne(m, false));
+      applyMask(postMesh, posts, ps);
+      applyMask(bandMesh, bands, ps);
     }
 
     // ── Rig: follows the lorry along the route (cards + node live in here) ──
@@ -751,46 +829,27 @@ export default function HeroV3Scene({ progressRef, safeRef, poster, debug, onRea
     }
 
     // Remove any tree the camera would pass through or look through on its way
-    // along all three shots, or that would ever sit behind the text column, so
-    // no frame is dominated by foliage and the copy always has a clean backdrop.
+    // along all three shots, so no frame is dominated by foliage. (Keeping the
+    // text column clean is done per frame by maskProps, so trees can still
+    // slide past on the scene side as the lorry drives.)
     function cullTrees() {
       const path: [THREE.Vector3, THREE.Vector3][] = [];
-      const hide = new Array(spots.length).fill(false);
-      const pos = new THREE.Vector3();
-      const scl = new THREE.Vector3();
-      const qq = new THREE.Quaternion();
-      for (let p = 0; p <= 1.0001; p += 0.02) {
+      for (let p = 0; p <= 1.0001; p += 0.01) {
         layout(p, 0);
         path.push([camera.position.clone(), aimW.clone()]);
-        const safe = safeRef.current;
-        spots.forEach((m, i) => {
-          if (hide[i]) return;
-          m.decompose(pos, qq, scl);
-          // canopy top, trunk base and both canopy sides
-          for (const [dx, dy] of [[0, 1.3], [0, -1.3], [1, 0], [-1, 0]]) {
-            v.set(pos.x + dx * scl.x, pos.y + dy * scl.y, pos.z).project(camera);
-            if (v.z > 1 || v.z < -1) continue;
-            const sx = (v.x + 1) / 2, sy = (1 - v.y) / 2;
-            if (sx < -0.05 || sx > 1.05 || sy < -0.05 || sy > 1.05) continue;
-            if ((isMobile && sy < safe.y0) || (!isMobile && sx < safe.x0)) { hide[i] = true; return; }
-          }
-        });
       }
+      const pos = new THREE.Vector3();
       const line = new THREE.Line3();
       const closest = new THREE.Vector3();
-      const zero = new THREE.Matrix4().makeScale(0, 0, 0);
       spots.forEach((m, i) => {
         pos.setFromMatrixPosition(m);
-        const blocked = hide[i] || path.some(([c, a]) => {
-          if (c.distanceTo(pos) < 22) return true;
+        treeKill[i] = path.some(([c, a]) => {
+          if (c.distanceTo(pos) < (isMobile ? 34 : 22)) return true;
           line.set(c, a);
           line.closestPointToPoint(pos, true, closest);
-          return closest.distanceTo(pos) < 7;
+          return closest.distanceTo(pos) < (isMobile ? 9 : 7);
         });
-        if (blocked) { canopy?.setMatrixAt(i, zero); trunk?.setMatrixAt(i, zero); }
       });
-      if (canopy) canopy.instanceMatrix.needsUpdate = true;
-      if (trunk) trunk.instanceMatrix.needsUpdate = true;
     }
 
     // ── Debug hook ──────────────────────────────────────────────────────────
@@ -827,6 +886,27 @@ export default function HeroV3Scene({ progressRef, safeRef, poster, debug, onRea
       snap = true;
       return { samples, points, violations, minClearance, worst };
     };
+    dbg.screenOf = (x, y, z) => {
+      v.set(x, y, z).project(camera);
+      return [(v.x + 1) / 2, (1 - v.y) / 2];
+    };
+    dbg.lorryScreen = () => {
+      v.set(0, lorryH / 2, 0).applyMatrix4(rig.matrixWorld).project(camera);
+      return [(v.x + 1) / 2, (1 - v.y) / 2];
+    };
+    dbg.nearestPost = () => {
+      let best: [number, number, number] | null = null, bd = Infinity;
+      for (const m of posts) {
+        mPos.setFromMatrixPosition(m);
+        const d = mPos.distanceTo(rig.position);
+        v.copy(mPos).project(camera);
+        const sx = (v.x + 1) / 2, sy = (1 - v.y) / 2;
+        if (v.z > 1 || sx < safeRef.current.x0 || sx > 1 || sy < 0 || sy > 1) continue;
+        if (d < bd) { bd = d; best = [mPos.x, mPos.y, mPos.z]; }
+      }
+      return best;
+    };
+    dbg.routeLeft = () => routeLen - startS - driveAt(1);
 
     // ── Camera solve ────────────────────────────────────────────────────────
     const shot = { ...shots[0] };
@@ -938,6 +1018,8 @@ export default function HeroV3Scene({ progressRef, safeRef, poster, debug, onRea
       const { drive, u } = placeRig(p);
       model.position.y = Math.sin(t * 6.0) * 0.012 * smoothstep(0.3, 0.4, p);
       for (const w of wheels) w.rotation.x = drive / wheelRadius;
+      dbg.drive = drive;
+      dbg.wheelDeg = THREE.MathUtils.radToDeg(drive / wheelRadius);
 
       // Agent node: switches on at the start of act 2, off as act 3 begins
       const on = smoothstep(0.33, 0.39, p) * (1 - smoothstep(0.6, 0.655, p));
@@ -994,6 +1076,7 @@ export default function HeroV3Scene({ progressRef, safeRef, poster, debug, onRea
       if (on > 0.05) spheres.push([nodeLocal.x, nodeLocal.y, nodeLocal.z, 2.1 * on]);
 
       placeCamera(p);
+      maskProps();
 
       // Sun + shadow camera follow the lorry
       sun.target.position.copy(rig.position);
@@ -1125,7 +1208,7 @@ export default function HeroV3Scene({ progressRef, safeRef, poster, debug, onRea
       if (!poster) clock += dt;
       const target = progressRef.current;
       if (snap || poster) { shown = target; snap = false; }
-      else shown += (target - shown) * (1 - Math.exp(-dt * 5));
+      else shown += (target - shown) * (1 - Math.exp(-dt * 11)); // Lenis already smooths; keep this light
       const on = layout(shown, clock);
 
       if (bloomComposer && finalComposer && on > 0.002) {
