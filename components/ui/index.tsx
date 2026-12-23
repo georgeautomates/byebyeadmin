@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useEffect, useRef, ReactNode, CSSProperties } from 'react';
-import { C, FONT, MONO } from '@/lib/constants';
+import { C, DISPLAY, FONT, MONO } from '@/lib/constants';
 
 // ─── Fade-in on scroll ───────────────────────────────────────────────────────
 
@@ -74,7 +74,7 @@ export function Counter({
   }, [visible, end, dur]);
   return (
     <div ref={ref} style={{ textAlign: 'center' }}>
-      <div style={{ fontFamily: FONT, fontSize: '2.8rem', fontWeight: 800, color: C.accent, lineHeight: 1 }}>
+      <div style={{ fontFamily: DISPLAY, fontStretch: '66%', fontSize: 'clamp(3rem, 7vw, 4.6rem)', fontWeight: 900, color: C.accent, lineHeight: 0.9 }}>
         {prefix}{count.toLocaleString()}{suffix}
       </div>
       <div style={{ fontSize: '0.78rem', color: C.textDim, marginTop: 10, letterSpacing: '0.08em', textTransform: 'uppercase', fontWeight: 600 }}>
@@ -121,14 +121,14 @@ export function Btn({
         border,
         fontFamily: FONT,
         fontSize: 'clamp(0.88rem, 2.5vw, 0.95rem)',
-        padding: 'clamp(11px, 3vw, 14px) clamp(20px, 5vw, 32px)',
-        minHeight: '44px',
-        borderRadius: 8,
+        padding: 'clamp(13px, 3vw, 16px) clamp(22px, 5vw, 30px)',
+        minHeight: '48px',
+        borderRadius: 999,
         cursor: 'pointer',
-        fontWeight: 700,
+        fontWeight: 800,
         letterSpacing: '0.01em',
         transition: 'all 0.2s ease',
-        transform: hovered ? 'translateY(-1px)' : 'none',
+        transform: hovered ? 'translateY(-2px)' : 'none',
         boxShadow: hovered
           ? primary
             ? '0 6px 20px rgba(232,97,45,0.25)'
@@ -184,9 +184,9 @@ export function Card({
       style={{
         background: C.bgCard,
         border: `1px solid ${accent ? C.accentBorder : C.border}`,
-        borderRadius: 12,
-        padding: '28px 24px',
-        boxShadow: '0 1px 3px rgba(0,0,0,0.04)',
+        borderRadius: 18,
+        padding: '30px 26px',
+        boxShadow: '0 1px 2px rgba(11,17,32,0.04), 0 18px 40px -28px rgba(11,17,32,0.25)',
         ...style,
       }}
     >
@@ -197,7 +197,7 @@ export function Card({
 
 export function TealCard({ children, style = {} }: { children: ReactNode; style?: CSSProperties }) {
   return (
-    <div style={{ background: C.tealDim, border: `1px solid ${C.tealBorder}`, borderRadius: 12, padding: '28px 24px', ...style }}>
+    <div style={{ background: C.tealDim, border: `1px solid ${C.tealBorder}`, borderRadius: 18, padding: '30px 26px', ...style }}>
       {children}
     </div>
   );
@@ -209,9 +209,9 @@ export function Divider() {
 
 export function Tag({ children, teal: isTeal }: { children: ReactNode; teal?: boolean }) {
   const color = isTeal ? C.teal : C.accent;
-  const bg = isTeal ? C.tealDim : C.accentDim;
   return (
-    <span style={{ fontFamily: FONT, fontSize: '0.72rem', letterSpacing: '0.1em', textTransform: 'uppercase', color, background: bg, padding: '5px 14px', borderRadius: 6, display: 'inline-block', fontWeight: 700 }}>
+    <span style={{ fontFamily: MONO, fontSize: '0.72rem', letterSpacing: '0.18em', textTransform: 'uppercase', color, display: 'inline-flex', alignItems: 'center', gap: 12, fontWeight: 700 }}>
+      <i style={{ display: 'block', width: 34, height: 2, background: color }} />
       {children}
     </span>
   );
@@ -238,7 +238,7 @@ export function H2({
 }) {
   return (
     <div style={{ marginBottom: 28 }}>
-      <h2 style={{ fontFamily: FONT, fontSize: 'clamp(1.5rem, 5vw, 2rem)', fontWeight: 800, color: dark ? '#F5F2EF' : C.text, lineHeight: 1.2, margin: 0 }}>
+      <h2 style={{ fontFamily: DISPLAY, fontStretch: '68%', textTransform: 'uppercase', fontSize: 'clamp(2rem, 5.4vw, 3.3rem)', fontWeight: 900, color: dark ? '#F5F2EF' : C.text, lineHeight: 0.95, margin: 0 }}>
         {children}
       </h2>
       {sub && <p style={{ color: dark ? 'rgba(245,242,239,0.7)' : C.textMid, fontSize: '1.05rem', marginTop: 10, lineHeight: 1.6 }}>{sub}</p>}

@@ -65,9 +65,10 @@ Node/Vercel are installed via Homebrew at `/Users/george/homebrew/`. `NODE_TLS_R
 - **Accent (orange):** `#E8612D`
 - **Teal:** `#2D8B8B`
 - **Background (warm off-white):** `#F5F2EF`
-- **Dark:** `#1F2937`
+- **Dark sections (`C.bgDark`):** `#0B1120` (navy). Text colour stays `#1F2937`
 - **Font:** Nunito Sans (`FONT`), JetBrains Mono (`MONO`)
-- **Display font (home page headlines):** Archivo variable, condensed (`DISPLAY` in `components/fable/StoryHero.tsx`), self-hosted in `public/fonts`
+- **Display font (all headlines, site-wide):** Archivo variable, condensed and uppercase (`DISPLAY` in `lib/constants.ts`, used with `fontStretch: '68%'`), self-hosted in `public/fonts`
+- Shared primitives in `components/ui` carry the look: pill `Btn`, mono line `Tag`, display `H2`, 18px-radius `Card`
 - All tokens live in `lib/constants.ts` as `C.xxx`
 
 ## Conventions

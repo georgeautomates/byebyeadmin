@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from 'react';
 import { Fade, Btn, Section, Card, Tag, Quote, H2, P, Strong, Acc } from '@/components/ui';
-import { C, FONT } from '@/lib/constants';
+import { C, DISPLAY, FONT } from '@/lib/constants';
 import Link from 'next/link';
 import { useCalendly } from '@/lib/calendly-context';
 
@@ -101,11 +101,11 @@ export default function AboutPage() {
                 <Tag teal>About</Tag>
                 <h1
                   style={{
-                    fontFamily: FONT,
-                    fontSize: 'clamp(2rem, 4.5vw, 2.8rem)',
+                    fontSize: 'clamp(2.4rem, 5.6vw, 4.2rem)',
                     fontWeight: 900,
                     color: C.text,
-                    lineHeight: 1.12,
+                    lineHeight: 0.95,
+            fontFamily: DISPLAY, fontStretch: '68%', textTransform: 'uppercase',
                     margin: '16px 0 24px',
                   }}
                 >
@@ -231,10 +231,10 @@ export default function AboutPage() {
               },
             ].map((stat, i) => (
               <Fade key={i} delay={i * 0.08}>
-                <div style={{ fontFamily: FONT, fontSize: 'clamp(1.6rem, 5vw, 2.2rem)', fontWeight: 900, color: C.accent, lineHeight: 1, marginBottom: 12 }}>
+                <div style={{ fontFamily: DISPLAY, fontStretch: '66%', textTransform: 'uppercase', fontSize: 'clamp(2.6rem, 6vw, 4rem)', fontWeight: 900, color: C.accent, lineHeight: 0.9, marginBottom: 14 }}>
                   {stat.num}
                 </div>
-                <div style={{ fontSize: '0.88rem', color: 'rgba(245,242,239,0.6)', lineHeight: 1.6 }}>
+                <div style={{ fontSize: '0.98rem', color: 'rgba(245,242,239,0.7)', lineHeight: 1.6 }}>
                   {stat.desc}
                 </div>
               </Fade>

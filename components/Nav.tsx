@@ -3,7 +3,7 @@
 import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { C, FONT } from '@/lib/constants';
+import { C, DISPLAY, FONT } from '@/lib/constants';
 
 const NAV_ITEMS = [
   { href: '/', label: 'Home' },
@@ -69,8 +69,9 @@ export function Nav() {
     >
       <div
         style={{
-          maxWidth: 1100,
+          maxWidth: 1320,
           margin: '0 auto',
+          padding: '0 max(calc(5vw - 24px), 0px)',
           display: 'flex',
           justifyContent: 'space-between',
           alignItems: 'center',
@@ -79,9 +80,8 @@ export function Nav() {
       >
         {/* Logo */}
         <Link href="/" style={{ textDecoration: 'none', display: 'flex', alignItems: 'center', gap: 2 }}>
-          <span style={{ fontFamily: FONT, fontSize: '1.2rem', fontWeight: 800, color: C.accent }}>bye</span>
-          <span style={{ fontFamily: FONT, fontSize: '1.2rem', fontWeight: 800, color: dark ? '#F5F2EF' : C.text }}>bye</span>
-          <span style={{ fontFamily: FONT, fontSize: '1.2rem', fontWeight: 800, color: C.accent }}>admin</span>
+          <span style={{ fontFamily: DISPLAY, fontStretch: '72%', textTransform: 'uppercase', fontSize: '1.45rem', fontWeight: 900, color: dark ? '#F5F2EF' : C.text, transition: 'color 0.4s ease' }}>Bye&nbsp;Bye</span>
+          <span style={{ fontFamily: DISPLAY, fontStretch: '72%', textTransform: 'uppercase', fontSize: '1.45rem', fontWeight: 900, color: C.accent, marginLeft: 6 }}>Admin</span>
         </Link>
 
         {/* Desktop nav links */}
@@ -89,24 +89,29 @@ export function Nav() {
           <div style={{ display: 'flex', gap: 4, alignItems: 'center' }}>
             {NAV_ITEMS.map((item) => {
               const active = pathname === item.href;
+              const cta = item.href === '/assessment';
               return (
                 <Link
                   key={item.href}
                   href={item.href}
                   style={{
                     fontFamily: FONT,
-                    fontSize: '0.85rem',
-                    color: dark
-                      ? (active ? C.accent : 'rgba(245,242,239,0.7)')
-                      : (active ? C.accent : C.textDim),
-                    background: active ? (dark ? 'rgba(232,97,45,0.15)' : C.accentDim) : 'transparent',
+                    fontSize: '0.86rem',
+                    color: cta
+                      ? '#FFFFFF'
+                      : dark
+                        ? (active ? C.accent : 'rgba(245,242,239,0.78)')
+                        : (active ? C.accent : C.textMid),
+                    background: cta ? C.accent : 'transparent',
                     border: 'none',
                     cursor: 'pointer',
-                    padding: '7px 14px',
-                    borderRadius: 6,
-                    fontWeight: active ? 700 : 600,
+                    padding: cta ? '9px 18px' : '7px 14px',
+                    marginLeft: cta ? 10 : 0,
+                    borderRadius: 999,
+                    fontWeight: cta ? 800 : 700,
                     transition: 'all 0.2s',
                     textDecoration: 'none',
+                    order: cta ? 2 : 0,
                   }}
                 >
                   {item.label}

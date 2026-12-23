@@ -136,7 +136,7 @@ export function DemosSection() {
       {/* Radial vignette */}
       <div style={{
         position: 'absolute', inset: 0, pointerEvents: 'none', zIndex: 0,
-        background: 'radial-gradient(ellipse at center, transparent 30%, rgba(31,41,55,0.75) 100%)',
+        background: 'radial-gradient(ellipse at center, transparent 30%, rgba(11,17,32,0.75) 100%)',
       }} />
 
       {/* Floating ambient word field */}

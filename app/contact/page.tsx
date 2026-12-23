@@ -1,7 +1,7 @@
 'use client';
 
 import { Fade, Btn, Section, Card, TealCard, Divider, Tag, P, Strong } from '@/components/ui';
-import { C, FONT, MONO } from '@/lib/constants';
+import { C, DISPLAY, FONT, MONO } from '@/lib/constants';
 import Link from 'next/link';
 import { useCalendly } from '@/lib/calendly-context';
 
@@ -16,11 +16,11 @@ export default function ContactPage() {
             <Tag teal>Get in Touch</Tag>
             <h1
               style={{
-                fontFamily: FONT,
-                fontSize: 'clamp(2rem, 4.5vw, 2.8rem)',
+                fontSize: 'clamp(2.4rem, 5.6vw, 4.2rem)',
                 fontWeight: 900,
                 color: C.text,
-                lineHeight: 1.12,
+                lineHeight: 0.95,
+            fontFamily: DISPLAY, fontStretch: '68%', textTransform: 'uppercase',
                 margin: '16px 0 12px',
               }}
             >

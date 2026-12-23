@@ -12,7 +12,7 @@ export const C = {
   bg: '#F5F2EF',
   bgWhite: '#FFFFFF',
   bgCard: '#FFFFFF',
-  bgDark: '#1F2937',
+  bgDark: '#0B1120',
 
   text: '#1F2937',
   textMid: '#4B5563',
@@ -26,4 +26,6 @@ export const C = {
 } as const;
 
 export const FONT = "'Nunito Sans', sans-serif";
+// Condensed display face for headlines (set fontStretch to ~68%)
+export const DISPLAY = "'Archivo', 'Nunito Sans', sans-serif";
 export const MONO = "'JetBrains Mono', monospace";

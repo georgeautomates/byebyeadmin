@@ -3,7 +3,7 @@
 import { useState, useEffect, useRef, Suspense } from 'react';
 import { useSearchParams } from 'next/navigation';
 import Link from 'next/link';
-import { C, FONT, MONO } from '@/lib/constants';
+import { C, DISPLAY, FONT, MONO } from '@/lib/constants';
 import { Btn } from '@/components/ui';
 import { useCalendly } from '@/lib/calendly-context';
 import {
@@ -92,7 +92,7 @@ function WelcomeScreen({ onStart }: { onStart: () => void }) {
         {/* Tag */}
         <div style={tagStyle(C.accent, C.accentDim)}>Where to Start</div>
 
-        <h1 style={{ fontFamily: FONT, fontSize: 'clamp(2rem, 5vw, 2.8rem)', fontWeight: 900, color: C.text, lineHeight: 1.15, margin: '20px 0 16px', letterSpacing: '-0.02em' }}>
+        <h1 style={{ fontFamily: DISPLAY, fontStretch: '68%', textTransform: 'uppercase', fontSize: 'clamp(2.3rem, 5.6vw, 4rem)', fontWeight: 900, color: C.text, lineHeight: 0.95, margin: '20px 0 18px' }}>
           Find Out Exactly How Many Hours and £s Your Fleet Is Losing to Manual Admin
         </h1>
         <p style={{ fontFamily: FONT, fontSize: '1.05rem', fontStyle: 'italic', color: C.textMid, margin: '-8px 0 16px', lineHeight: 1.5 }}>
@@ -219,7 +219,7 @@ function QuizScreen({ onComplete }: { onComplete: (answers: string[]) => void })
             <InterstitialCard text={INTERSTITIALS[currentQ + 1]!} />
           ) : (
             <div>
-              <h2 style={{ fontFamily: FONT, fontSize: 'clamp(1.4rem, 3.5vw, 1.85rem)', fontWeight: 800, color: '#F5F2EF', lineHeight: 1.3, marginBottom: 28, letterSpacing: '-0.01em' }}>
+              <h2 style={{ fontFamily: DISPLAY, fontStretch: '68%', textTransform: 'uppercase', fontSize: 'clamp(1.9rem, 4.4vw, 2.8rem)', fontWeight: 900, color: '#F5F2EF', lineHeight: 0.98, marginBottom: 28 }}>
                 {q.text}
               </h2>
               <div style={{ display: 'grid', gap: 10 }}>
@@ -452,7 +452,7 @@ function ResultsReport({ results, firstName }: { results: Results; firstName: st
       <div style={{ maxWidth: 680, margin: '0 auto', padding: '28px 24px 80px', position: 'relative', zIndex: 1 }}>
 
         {firstName && (
-          <h2 style={{ fontFamily: FONT, fontSize: 'clamp(1.4rem, 3.5vw, 1.9rem)', fontWeight: 900, color: C.text, lineHeight: 1.2, marginBottom: 24, letterSpacing: '-0.01em' }}>
+          <h2 style={{ fontFamily: DISPLAY, fontStretch: '68%', textTransform: 'uppercase', fontSize: 'clamp(1.9rem, 4.4vw, 2.8rem)', fontWeight: 900, color: C.text, lineHeight: 0.98, marginBottom: 24 }}>
             {firstName}, here&apos;s your Fleet Automation Report.
           </h2>
         )}
@@ -751,14 +751,13 @@ const inputStyle: React.CSSProperties = {
 function tagStyle(color: string, bg: string): React.CSSProperties {
   return {
     display: 'inline-block',
-    fontFamily: FONT,
+    fontFamily: MONO,
     fontSize: '0.72rem',
-    letterSpacing: '0.1em',
+    letterSpacing: '0.18em',
     textTransform: 'uppercase',
     color,
-    background: bg,
-    padding: '5px 14px',
-    borderRadius: 6,
+    // bg kept in the signature for callers; the new tag style is text only
+    background: bg ? 'transparent' : 'transparent',
     fontWeight: 700,
     marginBottom: 8,
   };

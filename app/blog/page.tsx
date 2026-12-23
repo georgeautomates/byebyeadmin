@@ -3,7 +3,7 @@ import path from 'path';
 import matter from 'gray-matter';
 import Link from 'next/link';
 import type { Metadata } from 'next';
-import { C, FONT } from '@/lib/constants';
+import { C, DISPLAY, FONT } from '@/lib/constants';
 
 export const metadata: Metadata = {
   title: 'ByeByeAdmin | Blog — AI Automation Insights for UK Haulage',
@@ -65,9 +65,10 @@ export default function BlogPage() {
           </span>
           <h1 style={{
             color: '#fff',
-            fontSize: 'clamp(28px, 4vw, 40px)',
-            fontWeight: 800,
-            lineHeight: 1.2,
+            fontSize: 'clamp(2.4rem, 5.6vw, 4.2rem)',
+            fontWeight: 900,
+            lineHeight: 0.95,
+            fontFamily: DISPLAY, fontStretch: '68%', textTransform: 'uppercase',
             margin: 0,
           }}>
             AI automation for UK haulage
@@ -116,9 +117,10 @@ export default function BlogPage() {
                   )}
                   <h2 style={{
                     color: C.text,
-                    fontSize: 20,
-                    fontWeight: 700,
-                    lineHeight: 1.3,
+                    fontSize: '1.9rem',
+                    fontWeight: 900,
+                    lineHeight: 1,
+            fontFamily: DISPLAY, fontStretch: '68%', textTransform: 'uppercase',
                     margin: '0 0 10px',
                   }}>
                     {post.title}

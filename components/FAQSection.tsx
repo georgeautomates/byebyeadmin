@@ -78,9 +78,9 @@ function FAQItem({ q, a, open, onToggle, isLast }: FAQItemProps) {
         <span
           style={{
             fontFamily: FONT,
-            fontWeight: 700,
+            fontWeight: 800,
             color: C.text,
-            fontSize: '1rem',
+            fontSize: '1.06rem',
             lineHeight: 1.4,
           }}
         >
@@ -124,7 +124,7 @@ export function FAQSection() {
   const [openIndex, setOpenIndex] = useState<number>(-1);
 
   return (
-    <div style={{ background: C.bgWhite }}>
+    <div style={{ background: C.bg }}>
       <Section>
         <Fade>
           <H2>Questions worth asking.</H2>
@@ -139,9 +139,9 @@ export function FAQSection() {
             style={{
               background: '#FFFFFF',
               border: `1px solid ${C.border}`,
-              borderRadius: 12,
-              padding: '0 24px',
-              boxShadow: '0 1px 3px rgba(0,0,0,0.04)',
+              borderRadius: 18,
+              padding: '0 26px',
+              boxShadow: '0 1px 2px rgba(11,17,32,0.04), 0 18px 40px -28px rgba(11,17,32,0.25)',
             }}
           >
             {FAQS.map((faq, i) => (

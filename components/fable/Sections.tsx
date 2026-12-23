@@ -4,9 +4,8 @@
 // deck, the rollout process and the closing call to action.
 import { useEffect, useRef, type RefObject } from 'react';
 import Link from 'next/link';
-import { C, FONT, MONO } from '@/lib/constants';
+import { C, DISPLAY, FONT, MONO } from '@/lib/constants';
 import { useCalendly } from '@/lib/calendly-context';
-import { DISPLAY } from './StoryHero';
 
 const NIGHT = '#0B1120';
 const clamp01 = (x: number) => (x < 0 ? 0 : x > 1 ? 1 : x);

@@ -4,11 +4,9 @@
 // scene (StoryScene) and six copy "acts" that cross-fade as you scroll.
 import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
-import { C, FONT, MONO } from '@/lib/constants';
+import { C, DISPLAY, FONT, MONO } from '@/lib/constants';
 import { useCalendly } from '@/lib/calendly-context';
 import type { StoryScene } from './StoryScene';
-
-export const DISPLAY = "'Archivo', 'Nunito Sans', sans-serif";
 
 const clamp01 = (x: number) => (x < 0 ? 0 : x > 1 ? 1 : x);
 const smooth = (a: number, b: number, x: number) => {

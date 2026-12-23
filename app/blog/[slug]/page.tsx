@@ -4,7 +4,7 @@ import matter from 'gray-matter';
 import { MDXRemote } from 'next-mdx-remote/rsc';
 import Link from 'next/link';
 import type { Metadata } from 'next';
-import { C, FONT } from '@/lib/constants';
+import { C, DISPLAY, FONT } from '@/lib/constants';
 
 function getPostBySlug(slug: string) {
   const dir = path.join(process.cwd(), 'content/blog');
@@ -140,9 +140,10 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
           )}
           <h1 style={{
             color: '#fff',
-            fontSize: 'clamp(26px, 4vw, 38px)',
-            fontWeight: 800,
-            lineHeight: 1.2,
+            fontSize: 'clamp(2.2rem, 5vw, 3.6rem)',
+            fontWeight: 900,
+            lineHeight: 0.95,
+            fontFamily: DISPLAY, fontStretch: '68%', textTransform: 'uppercase',
             margin: 0,
           }}>
             {data.title}
