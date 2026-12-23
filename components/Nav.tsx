@@ -32,9 +32,14 @@ export function Nav() {
     return () => window.removeEventListener('scroll', fn);
   }, []);
 
-  // The v3 hero is a light scene, so the nav stays in its light style
-  // everywhere (v2 switched to a dark bar over the hero).
-  const dark = false;
+  // The home page story hero is a night scene for its first half; it asks for
+  // the dark bar by dispatching `bba:nav-theme` (see components/fable/StoryHero).
+  const [dark, setDark] = useState(false);
+  useEffect(() => {
+    const fn = (e: Event) => setDark((e as CustomEvent<string>).detail === 'dark');
+    window.addEventListener('bba:nav-theme', fn);
+    return () => window.removeEventListener('bba:nav-theme', fn);
+  }, []);
 
   return (
     <nav

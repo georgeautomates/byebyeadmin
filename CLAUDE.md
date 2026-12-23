@@ -44,7 +44,10 @@ Node/Vercel are installed via Homebrew at `/Users/george/homebrew/`. `NODE_TLS_R
 | `app/assessment/page.tsx` | Multi-screen assessment: welcome → quiz → contact → results |
 | `app/contact/page.tsx` | Contact page |
 | `app/layout.tsx` | Root layout + metadata |
-| `components/ThreeHero.tsx` | 3D lorry hero (Three.js, GSAP ScrollTrigger, 5-act camera) |
+| `components/fable/StoryHero.tsx` | Home hero: 720vh sticky scroll film, six copy acts, drives the nav theme via the `bba:nav-theme` event |
+| `components/fable/StoryScene.ts` | Three.js scene for the hero. Pure function of scroll progress: paper storm, grid of "screens", stream into the trailer, dawn drive. Act timings must stay in step with `RANGES` in StoryHero |
+| `components/fable/Sections.tsx` | Home sections after the hero: Manifesto, AgentDeck (3D card deck), Process, FinalCTA |
+| `components/ThreeHero.tsx` | Legacy 3D lorry hero (no longer on the home page) |
 | `components/HeroScroll.tsx` | Wrapper for ThreeHero with scroll-driven text acts |
 | `components/AgentShowcaseScroll.tsx` | 6-agent sticky scroll section |
 | `components/LoadingScreen.tsx` | Pre-loader with animated SVG lorry |
@@ -64,6 +67,7 @@ Node/Vercel are installed via Homebrew at `/Users/george/homebrew/`. `NODE_TLS_R
 - **Background (warm off-white):** `#F5F2EF`
 - **Dark:** `#1F2937`
 - **Font:** Nunito Sans (`FONT`), JetBrains Mono (`MONO`)
+- **Display font (home page headlines):** Archivo variable, condensed (`DISPLAY` in `components/fable/StoryHero.tsx`), self-hosted in `public/fonts`
 - All tokens live in `lib/constants.ts` as `C.xxx`
 
 ## Conventions
@@ -71,7 +75,7 @@ Node/Vercel are installed via Homebrew at `/Users/george/homebrew/`. `NODE_TLS_R
 - **No em dashes** anywhere in user-facing copy. Replace with colon, comma, or restructure.
 - **No `—` entities** (`&mdash;`, `\u2014`, unicode `—`) in JSX text. Code comments are fine.
 - Page titles use `|` as separator (e.g. `ByeByeAdmin | AI Automation for UK Haulage Operations`).
-- Inline styles throughout — no CSS modules, no Tailwind.
+- Inline styles throughout — no CSS modules, no Tailwind. Exception: `components/fable/*` use a `<style>` block with `fb-`/`fs-` prefixed classes, because they need media queries and keyframes.
 - Components use the `C` colour tokens and `FONT`/`MONO` constants directly.
 
 ## About page structure (4 sections)
