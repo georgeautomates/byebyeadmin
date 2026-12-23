@@ -37,8 +37,8 @@ export type StoryScene = {
 // the copy has clear space (+1 = scene pushed right, copy on the left).
 const KEYS: { pos: [number, number, number]; look: [number, number, number]; shift: number }[] = [
   { pos: [9.5, 1.7, 22], look: [0, 2.5, 1], shift: 1 },
-  { pos: [15, 3.4, 12], look: [0, 2.4, 0], shift: 1 },
-  { pos: [15, 5.5, -3], look: [0, 2.6, 0], shift: 0.9 },
+  { pos: [19, 3.6, 15], look: [0, 2.6, 0], shift: 1 },
+  { pos: [21, 6.5, -2], look: [0, 2.6, 0], shift: 1 },
   { pos: [12, 13, -17], look: [0, 2, 0], shift: 0.9 },
   { pos: [6, 4.6, -24], look: [0, 2.4, -7], shift: -0.9 },
   { pos: [-7, 2.6, -23], look: [0, 2.6, -5], shift: -0.9 },
@@ -388,9 +388,9 @@ export function createStoryScene(canvas: HTMLCanvasElement, onReady: () => void)
 
   // ── Paperwork ──────────────────────────────────────────────────────────────
   const KINDS = 4;
-  const COLS = mobile ? 9 : 13;
-  const ROWS = mobile ? 6 : 9;
-  const PANELS = 8;
+  const COLS = mobile ? 8 : 10;
+  const ROWS = mobile ? 5 : 7;
+  const PANELS = 6;
   const N = COLS * ROWS * PANELS;
   const PER = N / KINDS;
   const paperGeo = track(new THREE.PlaneGeometry(0.62, 0.88));
@@ -416,7 +416,7 @@ export function createStoryScene(canvas: HTMLCanvasElement, onReady: () => void)
     return () => ((s = (s * 16807) % 2147483647) - 1) / 2147483646;
   })();
   for (let i = 0; i < N; i++) {
-    const r = 4.6 + Math.pow(rnd(), 0.8) * 8.5;
+    const r = 4.4 + Math.pow(rnd(), 0.8) * 6.2;
     sR[i] = r;
     sA[i] = rnd() * Math.PI * 2;
     sH[i] = 0.5 + Math.pow(rnd(), 1.15) * 11;
@@ -448,9 +448,9 @@ export function createStoryScene(canvas: HTMLCanvasElement, onReady: () => void)
   const buildStream = () => {
     stream = new THREE.CatmullRomCurve3([
       new THREE.Vector3(0, 13, 2),
-      new THREE.Vector3(8, 12, -7),
-      new THREE.Vector3(7, 8.5, -halfZ - 9),
-      new THREE.Vector3(0, 4, -halfZ - 9),
+      new THREE.Vector3(0, 12.5, -7),
+      new THREE.Vector3(0, 9.5, -halfZ - 5),
+      new THREE.Vector3(0, 4.6, -halfZ - 7),
       new THREE.Vector3(0, 2.45, -halfZ - 2),
       new THREE.Vector3(0, 2.45, -halfZ + 4),
     ]);
@@ -521,8 +521,8 @@ export function createStoryScene(canvas: HTMLCanvasElement, onReady: () => void)
     sodiumA.intensity = 110 * night;
     sodiumB.intensity = 90 * night;
     beam.intensity = 500 * (1 - d1 * 0.85);
-    headMat.opacity = (1 - d1 * 0.6) * smooth(0, 6, camera.position.z - rig.position.z - halfZ);
-    const hs = 0.95 + Math.sin(time * 3.1) * 0.02;
+    headMat.opacity = (0.8 - d1 * 0.5) * smooth(0, 6, camera.position.z - rig.position.z - halfZ);
+    const hs = 0.62 + Math.sin(time * 3.1) * 0.015;
     headL.scale.setScalar(hs);
     headR.scale.setScalar(hs);
     bulbMat.color.set('#ffa050').lerp(cB.set('#8a8780'), d1);
@@ -569,6 +569,7 @@ export function createStoryScene(canvas: HTMLCanvasElement, onReady: () => void)
       m.emissive.copy(cA);
       m.emissiveIntensity = glow;
     }
+    const appear = 0.42 + 0.7 * smooth(0.03, 0.2, p);
     const allGone = flow >= 1;
     for (const im of papers) im.visible = !allGone;
     if (!allGone) {
@@ -582,6 +583,12 @@ export function createStoryScene(canvas: HTMLCanvasElement, onReady: () => void)
         eu.set(sPh[i] + time * sSpin[i3], sPh[i] * 2 + time * sSpin[i3 + 1], time * sSpin[i3 + 2]);
         q.setFromEuler(eu);
         let scale = 1;
+        // The storm starts thin and builds: late sheets drop in from above
+        const born = clamp01((appear - sG[i]) / 0.1);
+        if (born < 1) {
+          vP.y += (1 - born) * (1 - born) * 9;
+          scale = born;
+        }
         // B: snap to the grid, staggered per sheet
         if (grid > 0) {
           const gi = smooth(0, 1, clamp01(grid * 1.6 - sG[i] * 0.6));
@@ -604,6 +611,9 @@ export function createStoryScene(canvas: HTMLCanvasElement, onReady: () => void)
               eu.set(time * 2 * sSpin[i3] + sPh[i], time * 2 * sSpin[i3 + 1], sPh[i]);
               q.slerp(qS.setFromEuler(eu), Math.min(1, j * 5));
               scale = 1 - smooth(0.9, 1, j);
+            }
+            if (j <= 0 && scale < 1) {
+              scale = 1;
             }
           }
         }

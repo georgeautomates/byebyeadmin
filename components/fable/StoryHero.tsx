@@ -25,31 +25,26 @@ const RANGES: [number, number][] = [
   [0.655, 0.81],
   [0.85, 2],
 ];
-const RAIL = ['The problem', 'The reality', 'Software fails', 'The solution', 'The payoff', 'Get started'];
+const RAIL = ['The problem', 'The pile', 'The software', 'The fix', 'The payoff', 'Get started'];
 
 const css = `
 .fb-hero{position:relative;height:720vh;background:#05070f}
 .fb-sticky{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;background:radial-gradient(120% 80% at 70% 100%,#1a2440 0%,#05070f 60%);--ink:#F5F2EF;--ink-dim:rgba(245,242,239,.72)}
 .fb-canvas{position:absolute;inset:0;width:100%;height:100%;display:block;transition:opacity 1.2s ease}
-.fb-scrim{position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,rgba(5,7,15,.82) 0%,rgba(5,7,15,.45) 34%,rgba(5,7,15,0) 62%)}
+.fb-scrim{position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,rgba(5,7,15,.72) 0%,rgba(5,7,15,.36) 30%,rgba(5,7,15,0) 54%)}
 .fb-scrim.r{background:linear-gradient(270deg,rgba(5,7,15,.8) 0%,rgba(5,7,15,.4) 36%,rgba(5,7,15,0) 62%)}
 .fb-cream{position:absolute;left:0;right:0;bottom:0;height:42%;pointer-events:none;background:linear-gradient(180deg,rgba(245,242,239,0) 0%,#F5F2EF 92%)}
-.fb-act{position:absolute;top:0;bottom:0;display:flex;flex-direction:column;justify-content:center;width:min(47vw,640px);color:var(--ink);transition:color .5s ease;will-change:transform,opacity}
+.fb-act{position:absolute;top:0;bottom:0;display:flex;flex-direction:column;justify-content:center;width:min(40vw,520px);color:var(--ink);transition:color .5s ease;will-change:transform,opacity}
 .fb-left{left:max(5vw,calc((100vw - 1320px)/2))}
 .fb-right{right:max(7vw,calc((100vw - 1320px)/2))}
-.fb-center{left:0;right:0;margin:0 auto;width:min(92vw,900px);text-align:center;align-items:center;justify-content:flex-start;padding-top:17vh}
+.fb-center{left:0;right:0;margin:0 auto;width:min(92vw,760px);text-align:center;align-items:center;justify-content:flex-start;padding-top:17vh}
 .fb-top{left:0;right:0;margin:0 auto;width:min(92vw,1080px);flex-direction:row;align-items:center;justify-content:center;gap:clamp(20px,4vw,56px);bottom:auto;padding-top:clamp(84px,12vh,130px)}
-.fb-top .fb-list{margin-top:18px;gap:7px}
-.fb-tag{font-family:${MONO};font-size:.74rem;letter-spacing:.18em;text-transform:uppercase;color:${C.accent};font-weight:700;margin-bottom:22px;display:flex;gap:12px;align-items:center}
+.fb-tag{font-family:${MONO};font-size:.7rem;letter-spacing:.18em;text-transform:uppercase;color:${C.accent};font-weight:700;margin-bottom:18px;display:flex;gap:12px;align-items:center}
 .fb-tag i{display:block;width:34px;height:2px;background:${C.accent}}
-.fb-h{font-family:${DISPLAY};font-stretch:68%;font-weight:900;text-transform:uppercase;line-height:.9;letter-spacing:-.005em;margin:0;font-size:clamp(2.7rem,5.6vw,5.6rem)}
-.fb-h2{font-size:clamp(2.4rem,4.7vw,4.7rem)}
+.fb-h{font-family:${DISPLAY};font-stretch:68%;font-weight:900;text-transform:uppercase;line-height:.9;letter-spacing:-.005em;margin:0;font-size:clamp(2.3rem,4.3vw,4.3rem)}
 .fb-h em{font-style:normal;color:${C.accent}}
-.fb-p{font-family:${FONT};font-size:clamp(1rem,1.25vw,1.2rem);line-height:1.6;color:var(--ink-dim);margin:26px 0 0;max-width:33em;transition:color .5s ease}
-.fb-big{font-family:${DISPLAY};font-stretch:64%;font-weight:900;line-height:.78;font-size:clamp(9rem,19vw,17rem);color:${C.accent};letter-spacing:-.02em;font-variant-numeric:tabular-nums}
-.fb-list{list-style:none;padding:0;margin:26px 0 0;display:grid;gap:10px;font-family:${FONT};font-size:clamp(.98rem,1.15vw,1.12rem);color:var(--ink-dim)}
-.fb-list li{display:flex;gap:12px;align-items:baseline}
-.fb-list li:before{content:'';flex:none;width:8px;height:8px;border-radius:50%;background:${C.accent};transform:translateY(-1px)}
+.fb-p{font-family:${FONT};font-size:clamp(1rem,1.15vw,1.12rem);line-height:1.55;color:var(--ink-dim);margin:20px 0 0;max-width:27em;transition:color .5s ease}
+.fb-big{font-family:${DISPLAY};font-stretch:64%;font-weight:900;line-height:.78;font-size:clamp(8rem,15vw,13rem);color:${C.accent};letter-spacing:-.02em;font-variant-numeric:tabular-nums}
 .fb-btns{display:flex;gap:14px;flex-wrap:wrap;margin-top:34px;justify-content:center}
 .fb-btn{font-family:${FONT};font-weight:800;font-size:1.02rem;padding:17px 30px;border-radius:999px;border:2px solid ${C.accent};background:${C.accent};color:#fff;cursor:pointer;text-decoration:none;transition:transform .2s ease,box-shadow .2s ease,background .2s ease;display:inline-block}
 .fb-btn:hover{transform:translateY(-2px);box-shadow:0 14px 34px rgba(232,97,45,.35)}
@@ -67,12 +62,11 @@ const css = `
 .fb-rail div.on i{width:34px;background:${C.accent}}
 @media (max-width:767px){
   .fb-sticky{height:calc(100svh - 60px);top:60px}
-  .fb-top .fb-list,.fb-top .fb-tag{display:none}
+  .fb-top .fb-tag{display:none}
   .fb-top{flex-direction:column;gap:6px;bottom:0;padding-top:0}
   .fb-act,.fb-center,.fb-top{left:20px;right:20px;width:auto;margin:0;text-align:left;align-items:flex-start;justify-content:flex-end;padding:0 0 9vh}
   .fb-scrim,.fb-scrim.r{background:linear-gradient(0deg,rgba(5,7,15,.9) 0%,rgba(5,7,15,.55) 42%,rgba(5,7,15,0) 70%)}
-  .fb-h{font-size:clamp(2.3rem,11.5vw,3.4rem)}
-  .fb-h2{font-size:clamp(2.1rem,10vw,3rem)}
+  .fb-h{font-size:clamp(2rem,9.6vw,2.9rem)}
   .fb-big{font-size:38vw}
   .fb-rail,.fb-cue{display:none}
   .fb-btns{justify-content:flex-start}
@@ -203,52 +197,41 @@ export function StoryHero() {
         <div ref={act(0)} className="fb-act fb-left">
           <div className="fb-tag"><i />AI automation for UK haulage</div>
           <h1 className="fb-h">
-            Your back office is the hardest-working part of your fleet. <em>And it&rsquo;s done by hand.</em>
+            You didn&rsquo;t get into haulage to do <em>data entry.</em>
           </h1>
-          <p className="fb-p">Orders typed in. Invoices chased. Portals checked every hour. That&rsquo;s about to change.</p>
+          <p className="fb-p">Yet that&rsquo;s what runs your office: orders typed by hand, PODs matched on a Friday, eight portals checked a day.</p>
         </div>
 
         <div ref={act(1)} className="fb-act fb-left" style={{ opacity: 0 }}>
-          <div className="fb-tag"><i />01 / The reality</div>
-          <h2 className="fb-h fb-h2">
-            You didn&rsquo;t get into haulage to do <em>data entry.</em>
+          <div className="fb-tag"><i />01 / The pile</div>
+          <h2 className="fb-h">
+            It never <em>stops coming.</em>
           </h2>
-          <p className="fb-p">
-            But right now, data entry is running your office. Someone&rsquo;s typing every order by hand. Matching PODs at the end of the week. Logging into eight portals a day just to check nothing&rsquo;s been missed.
-          </p>
+          <p className="fb-p">Emails, WhatsApps, portals, delivery notes. Every job arrives as something somebody has to type.</p>
         </div>
 
         <div ref={act(2)} className="fb-act fb-left" style={{ opacity: 0 }}>
-          <div className="fb-tag"><i />02 / Software fails</div>
-          <h2 className="fb-h fb-h2">
-            Software was meant to fix this. <em>It just moved the admin around.</em>
+          <div className="fb-tag"><i />02 / The software</div>
+          <h2 className="fb-h">
+            Software didn&rsquo;t remove it. <em>It rearranged it.</em>
           </h2>
-          <p className="fb-p">
-            New system to manage. Data to keep clean. Staff to train on it. The jobs still got typed in by hand, just into a different screen. That&rsquo;s not a solution. That&rsquo;s a new problem.
-          </p>
+          <p className="fb-p">The same typing, in a tidier screen. Plus a new system to keep fed.</p>
         </div>
 
         <div ref={act(3)} className="fb-act fb-right" style={{ opacity: 0 }}>
-          <div className="fb-tag"><i />03 / The solution</div>
-          <h2 className="fb-h fb-h2">
-            Not software you work in. <em>Software that does the work.</em>
+          <div className="fb-tag"><i />03 / The fix</div>
+          <h2 className="fb-h">
+            This time, <em>nobody types it.</em>
           </h2>
-          <p className="fb-p">
-            It reads the emails. Matches the PODs. Checks the portals. Raises the invoices. And it learns your operation as it goes: Mark&rsquo;s shorthand, Dave&rsquo;s usual order, the quirks only your team know.
-          </p>
+          <p className="fb-p">AI reads the emails, matches the PODs, checks the portals and raises the invoices. It learns your office as it goes: Mark&rsquo;s shorthand, Dave&rsquo;s usual.</p>
         </div>
 
         <div ref={act(4)} className="fb-act fb-top" style={{ opacity: 0 }}>
           <div className="fb-big"><span ref={count}>0</span></div>
           <div>
             <div className="fb-tag"><i />04 / The payoff</div>
-            <h2 className="fb-h fb-h2">hours a month, back.</h2>
-            <ul className="fb-list">
-              <li>Orders processed before you get in</li>
-              <li>Invoices out the same day</li>
-              <li>Compliance green without anyone touching it</li>
-              <li>Your admin person doing work that needs a person</li>
-            </ul>
+            <h2 className="fb-h">hours a month, <em>back.</em></h2>
+            <p className="fb-p" style={{ marginTop: 16 }}>Orders in before you are. Invoices out the same day.</p>
           </div>
         </div>
 
@@ -257,7 +240,7 @@ export function StoryHero() {
             We set it up. You say <em>bye-bye admin.</em>
           </h2>
           <p className="fb-p" style={{ marginLeft: 'auto', marginRight: 'auto' }}>
-            No enterprise budget. No IT department. No big switch. We run it alongside your operation until you&rsquo;re confident it works, then it goes live.
+            No IT department. No big switch. It runs alongside your team until you trust it.
           </p>
           <div className="fb-btns">
             <Link href="/assessment" className="fb-btn">Find out what&rsquo;s possible →</Link>
