@@ -25,7 +25,7 @@ const RANGES: [number, number][] = [
   [0.655, 0.81],
   [0.85, 2],
 ];
-const RAIL = ['The problem', 'The pile', 'The software', 'The fix', 'The payoff', 'Get started'];
+const RAIL = ['The problem', 'The pile', 'The software', 'A new way', 'The payoff', 'Get started'];
 
 const css = `
 .fb-hero{position:relative;height:720vh;background:#05070f}
@@ -219,11 +219,11 @@ export function StoryHero() {
         </div>
 
         <div ref={act(3)} className="fb-act fb-right" style={{ opacity: 0 }}>
-          <div className="fb-tag"><i />03 / The fix</div>
+          <div className="fb-tag"><i />03 / A new way</div>
           <h2 className="fb-h">
-            This time, <em>nobody types it.</em>
+            Now there&rsquo;s a different way. <em>AI does the admin.</em>
           </h2>
-          <p className="fb-p">AI reads the emails, matches the PODs, checks the portals and raises the invoices. It learns your office as it goes: Mark&rsquo;s shorthand, Dave&rsquo;s usual.</p>
+          <p className="fb-p">Not another screen to work in. It reads the emails, matches the PODs, checks the portals and raises the invoices. Nobody types a thing.</p>
         </div>
 
         <div ref={act(4)} className="fb-act fb-top" style={{ opacity: 0 }}>

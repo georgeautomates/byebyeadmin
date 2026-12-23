@@ -56,6 +56,9 @@ const css = `
 .fs-stats em{display:block;font-style:normal;font-family:${DISPLAY};font-stretch:68%;font-weight:900;text-transform:uppercase;font-size:clamp(1.3rem,2vw,1.9rem);color:${C.accent};margin-top:6px}
 .fs-stats span{display:block;font-family:${FONT};font-size:1rem;line-height:1.5;color:${C.textMid};margin-top:12px;max-width:22em}
 
+.fs-intro{background:${C.bg};padding:clamp(20px,5vh,60px) 0 clamp(30px,6vh,70px)}
+.fs-intro .fs-h{font-size:clamp(2.2rem,4.6vw,4.4rem);color:${C.text};margin-top:22px;max-width:17em}
+.fs-intro p{font-family:${FONT};font-size:clamp(1.02rem,1.2vw,1.16rem);line-height:1.6;color:${C.textMid};margin:22px 0 0;max-width:38em}
 .fs-deck{position:relative;background:${C.bg}}
 .fs-deck-sticky{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;display:grid;grid-template-columns:minmax(0,44fr) minmax(0,56fr);align-items:center;gap:3vw;max-width:1320px;margin:0 auto;padding:60px max(5vw,24px) 0}
 .fs-deck-head{position:absolute;top:92px;left:max(5vw,24px)}
@@ -291,9 +294,17 @@ export function AgentDeck() {
   });
 
   return (
+    <>
+    <section className="fs-intro" data-section="agents-intro">
+      <div className="fs-wrap">
+        <div className="fs-tag"><i />What it actually does</div>
+        <h2 className="fs-h">Six admin jobs your office does by hand. <em>Each one now has an AI agent doing it.</em></h2>
+        <p>An agent is software that does one job from start to finish, the way a member of your team would. Here are the six we set up, with a real example of each. Keep scrolling.</p>
+      </div>
+    </section>
     <section ref={wrap} className="fs-deck" style={{ height: `${n * 85 + 100}vh` }} data-section="agents">
       <div className="fs-deck-sticky">
-        <div className="fs-deck-head fs-tag"><i />Six agents. One back office.</div>
+        <div className="fs-deck-head fs-tag"><i />The six admin jobs we automate</div>
         <div className="fs-copy">
           {AGENTS.map((a, i) => (
             <div key={a.name} ref={(el) => { copy.current[i] = el; }} style={{ opacity: i ? 0 : 1 }}>
@@ -332,6 +343,7 @@ export function AgentDeck() {
         </div>
       </div>
     </section>
+    </>
   );
 }
 
