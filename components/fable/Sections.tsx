@@ -117,7 +117,7 @@ const css = `
   .fs-stats div{padding:22px 0 26px;border-bottom:1px solid ${C.border}}
   .fs-steps article{padding:26px 0 18px;border-top:1px solid rgba(245,242,239,.14)}
   .fs-line{display:none}
-  .fs-deck-sticky{grid-template-columns:1fr;grid-template-rows:auto 1fr;gap:0;padding:18px 20px 54px;align-items:start;height:calc(100svh - 60px);top:60px}
+  .fs-deck-sticky{grid-template-columns:1fr;grid-template-rows:auto auto 1fr;gap:0;padding:18px 20px 44px;align-items:start;height:calc(100svh - 60px);top:60px}
   .fs-deck-head{position:static;margin-bottom:6px}
   .fs-copy{height:230px}
   .fs-copy>div{justify-content:flex-start}
@@ -126,11 +126,13 @@ const css = `
   .fs-stat{display:none}
   .fs-stage{height:100%;min-height:300px}
   .fs-stage-in{transform:rotateY(-6deg) rotateX(4deg)}
-  .fs-card{left:50%;font-size:.66rem;padding:14px 14px 12px;border-radius:14px}
+  .fs-card{left:50%;top:6px;--cy:0%;font-size:.66rem;padding:14px 14px 12px;border-radius:14px}
   .fs-rows div{padding:4px 0}
   .fs-msg{padding:8px 10px;margin-top:10px}
   .fs-rows,.fs-foot{margin-top:10px}
-  .fs-pips{gap:10px;font-size:.52rem;bottom:14px}
+  .fs-pips{gap:8px;bottom:16px}
+  .fs-pips span{font-size:0;width:30px;padding:0;border-top:3px solid ${C.border}}
+  .fs-copy{height:214px}
 }
 @media (prefers-reduced-motion:reduce){.fs-marq,.fs-card header i{animation:none}}
 `;
@@ -276,7 +278,7 @@ export function AgentDeck() {
           t = `translate3d(${-d * 60 * k}px,${d * 62}vh,${d * 320 * k}px) rotateX(${-d * 42}deg)`;
           o = clamp01(1 - d * 1.5);
         }
-        card.style.transform = `translateY(-50%) ${t}`;
+        card.style.transform = `translateY(var(--cy, -50%)) ${t}`;
         card.style.opacity = String(o);
         card.style.visibility = o < 0.01 ? 'hidden' : 'visible';
         card.style.zIndex = String(n - i);

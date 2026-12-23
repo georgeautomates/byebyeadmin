@@ -470,8 +470,12 @@ export function createStoryScene(canvas: HTMLCanvasElement, onReady: () => void)
   let W = 1, H = 1;
   const resize = () => {
     const rect = canvas.getBoundingClientRect();
-    W = Math.max(1, rect.width);
-    H = Math.max(1, rect.height);
+    const w = Math.max(1, Math.round(rect.width));
+    const h = Math.max(1, Math.round(rect.height));
+    // Phones fire resize when the address bar hides; skip if nothing changed
+    if (w === W && h === H) return;
+    W = w;
+    H = h;
     renderer.setSize(W, H, false);
     composer.setSize(W, H);
     camera.aspect = W / H;

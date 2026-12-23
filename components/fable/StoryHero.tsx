@@ -67,6 +67,7 @@ const css = `
   .fb-h{font-size:clamp(2rem,9.6vw,2.9rem)}
   .fb-big{font-size:38vw}
   .fb-rail,.fb-cue{display:none}
+  .fb-cream{height:78%;background:linear-gradient(180deg,rgba(245,242,239,0) 0%,rgba(245,242,239,.9) 38%,#F5F2EF 92%)}
   .fb-btns{justify-content:flex-start}
   .fb-btn{padding:15px 22px;font-size:.96rem}
 }
